@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Моя лента</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Лента">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+:root{color-scheme:dark;--bg:#0b0d12;--fg:#f4f6fb;--mute:#9aa3b5;--accent:#5ee0c1;--chip:#1c212c}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.4 -apple-system,"Segoe UI",sans-serif;overflow:hidden;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+#app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column}
+form,nav{display:flex;gap:8px;padding:8px 16px}
+input{flex:1;min-width:0;font-size:16px;padding:10px 14px;border:0;border-radius:20px;background:var(--chip);color:var(--fg)}
+button{font:600 14px -apple-system,"Segoe UI",sans-serif;border:0;border-radius:20px;padding:10px 14px;background:var(--chip);color:var(--fg);cursor:pointer}
+.main{background:var(--accent);color:var(--bg)}
+nav button{flex:1;padding-inline:4px}
+#note{padding:0 16px;color:var(--mute);min-height:20px;text-align:center;font-size:13px}
+#feed{flex:1;min-height:0;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+.slide{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;padding:4px 28px;display:flex;align-items:center;justify-content:center;color:var(--mute)}
+.cover{position:absolute;inset:4px 28px 25% 28px}
+iframe{width:100%;height:100%;border:0;border-radius:12px}
+#top{display:flex;gap:8px;padding:8px 16px 0}
+select{flex:1;min-width:0;font-size:16px;padding:9px 12px;border:0;border-radius:20px;background:var(--chip);color:var(--fg)}
+dialog{width:min(440px,calc(100% - 24px));max-height:85%;overflow:auto;border:0;border-radius:20px;padding:16px;background:#141822;color:var(--fg)}
+dialog::backdrop{background:#000a}
+.col{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:8px}
+.row>*{flex:1;min-width:0}
+textarea{width:100%;height:80px;font-size:16px;border:0;border-radius:12px;padding:10px;background:var(--chip);color:var(--fg)}
+h2{font-size:14px;color:var(--mute);margin:8px 0 0}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <select id="folder" aria-label="Папка"></select>
+    <button id="menu">Меню</button>
+  </div>
+  <form id="form">
+    <input id="link" placeholder="YouTube, TikTok или Instagram" autocomplete="off">
+    <button class="main">Добавить</button>
+  </form>
+  <div id="note" role="status"></div>
+  <div id="feed"></div>
+  <nav>
+    <button id="up" aria-label="Предыдущее">↑</button>
+    <button id="down" aria-label="Следующее">↓</button>
+    <button id="fav" aria-label="В избранное">☆</button>
+    <button id="sound">Звук: выкл</button>
+  </nav>
+</div>
+<dialog id="panel">
+  <div class="col">
+    <button class="main" id="close">Закрыть</button>
+    <div id="msg" role="status"></div>
+    <h2>Этот ролик</h2>
+    <div class="row"><button id="move">В папку…</button><button id="del">Удалить</button></div>
+    <h2>Лента</h2>
+    <div class="row"><button id="auto"></button><button id="mix">Перемешать</button></div>
+    <h2>Напоминание о перерыве</h2>
+    <select id="timer">
+      <option value="0">Выключено</option><option value="10">Через 10 минут</option>
+      <option value="20">Через 20 минут</option><option value="30">Через 30 минут</option><option value="60">Через час</option>
+    </select>
+    <h2>Поиск на YouTube</h2>
+    <input id="query" placeholder="Тема, например: коты">
+    <input id="key" type="password" placeholder="Ваш API-ключ YouTube" autocomplete="off">
+    <button id="search">Найти и добавить</button>
+    <h2>Перенос списка на другое устройство</h2>
+    <textarea id="data" aria-label="Список" placeholder="Вставьте сюда список с другого устройства"></textarea>
+    <div class="row"><button id="export">Скопировать мой</button><button id="import">Загрузить</button></div>
+    <div class="row"><button id="savefile">Сохранить в файл</button><button id="openfile">Открыть файл</button></div>
+    <input type="file" id="file" accept=".json,.txt" hidden>
+  </div>
+</dialog>
+<dialog id="rest">
+  <div class="col">
+    <div>Пора сделать перерыв: отдохните глазами и разомнитесь.</div>
+    <button class="main" id="resume">Продолжить</button>
+  </div>
+</dialog>
+<script>
+const $ = id => document.getElementById(id);
+const feed = $('feed');
+let list = [], view = [], cur = 0, muted = true;
+let opt = {auto: false, timer: 0, folder: 'all', folders: []};
+try { list = JSON.parse(localStorage.getItem('lenta')) || []; } catch (e) {}
+try { Object.assign(opt, JSON.parse(localStorage.getItem('lenta-opt'))); } catch (e) {}
+const saveOpt = () => { try { localStorage.setItem('lenta-opt', JSON.stringify(opt)); } catch (e) {} };
+const say = t => { $('note').textContent = $('msg').textContent = t; };
+const save = () => { try { localStorage.setItem('lenta', JSON.stringify(list)); } catch (e) { $('note').textContent = 'Браузер не сохраняет список.'; } };
+
+function parse(text) {
+  const found = [];
+  for (const raw of text.match(/https?:\/\/[^\s]+/g) || []) {
+    let u; try { u = new URL(raw); } catch (e) { continue; }
+    const host = u.hostname.replace(/^(www|m)\./, '');
+    let id;
+    if (host === 'youtu.be') id = u.pathname.slice(1);
+    else if (host === 'youtube.com') id = u.searchParams.get('v') || (u.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/) || [])[1];
+    if (id && /^[\w-]{11}$/.test(id)) { found.push({s: 'yt', id}); continue; }
+    if (host === 'instagram.com') {
+      const m = u.pathname.match(/\/(?:reel|reels|p)\/([\w-]+)/);
+      if (m) found.push({s: 'ig', id: m[1]});
+    }
+    if (host === 'tiktok.com') {
+      const m = u.pathname.match(/\/video\/(\d+)/);
+      if (m) found.push({s: 'tt', id: m[1]});
+    }
+  }
+  return found;
+}
+
+// короткие ссылки TikTok пробуем раскрыть через официальный oEmbed
+async function expand(text) {
+  const short = text.match(/https?:\/\/(?:(?:vm|vt)\.tiktok\.com|(?:www\.)?tiktok\.com\/t)\/[^\s]+/g) || [];
+  const extra = await Promise.all(short.map(async url => {
+    try {
+      const r = await fetch('https://www.tiktok.com/oembed?url=' + encodeURIComponent(url), {signal: AbortSignal.timeout(6000)});
+      const id = (await r.json()).embed_product_id;
+      return /^\d+$/.test(id) ? {s: 'tt', id} : null;
+    } catch (e) { return null; }
+  }));
+  return extra.filter(Boolean);
+}
+
+function src(v) {
+  if (v.s === 'ig') return `https://www.instagram.com/reel/${v.id}/embed/`;
+  return v.s === 'yt'
+    ? `https://www.youtube.com/embed/${v.id}?autoplay=1&playsinline=1${opt.auto ? '' : `&loop=1&playlist=${v.id}`}&rel=0&enablejsapi=1&mute=${muted ? 1 : 0}`
+    : `https://www.tiktok.com/player/v1/${v.id}?autoplay=1&loop=${opt.auto ? 0 : 1}&rel=0`;
+}
+
+// плеер есть только у видимого ролика, чтобы остальные не играли
+function show(n, force) {
+  if (n === cur && !force && feed.children[n]?.firstChild?.tagName === 'IFRAME') return;
+  if (!view[n]) return;
+  cur = n;
+  star();
+  [...feed.children].forEach((s, i) => {
+    s.textContent = '';
+    if (i !== n || $('panel').open || $('rest').open) return;
+    const f = document.createElement('iframe');
+    f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    f.src = src(view[i]);
+    f.onload = () => { if (view[i]?.s === 'yt') f.contentWindow?.postMessage(JSON.stringify({event: 'listening'}), '*'); };
+    s.append(f);
+    if (view[i].s === 'ig') return;   // Instagram запускается нажатием по самому плееру
+    // прозрачный слой ловит свайп, который иначе забирает плеер
+    const c = document.createElement('div');
+    c.className = 'cover';
+    let paused = false;
+    c.onclick = () => {
+      paused = !paused;
+      const cmd = paused ? 'pause' : 'play';
+      f.contentWindow.postMessage(view[i].s === 'yt'
+        ? JSON.stringify({event: 'command', func: cmd + 'Video', args: []})
+        : {type: cmd, 'x-tiktok-player': true}, '*');
+    };
+    s.append(c);
+  });
+}
+
+const star = () => { $('fav').textContent = view[cur]?.fav ? '★' : '☆'; };
+function folders() {
+  const sel = $('folder');
+  sel.textContent = '';
+  [['all', 'Все ролики'], ['fav', '★ Избранное'], ...opt.folders.map(n => ['f:' + n, n]), ['new', '+ Новая папка']]
+    .forEach(([v, t]) => sel.add(new Option(t, v)));
+  sel.value = opt.folder;
+}
+
+function render(n) {
+  view = list.filter(v => opt.folder === 'all' || (opt.folder === 'fav' ? v.fav : 'f:' + v.f === opt.folder));
+  cur = 0;
+  feed.textContent = '';
+  if (!view.length) {
+    feed.innerHTML = '<div class="slide">Здесь пока пусто. Добавьте ссылку сверху.</div>';
+    star();
+    return;
+  }
+  view.forEach(() => { const s = document.createElement('div'); s.className = 'slide'; feed.append(s); });
+  n = Math.max(0, Math.min(n, view.length - 1));
+  feed.scrollTop = n * feed.clientHeight;
+  show(n, true);
+  star();
+}
+
+let timer;
+feed.onscroll = () => {
+  clearTimeout(timer);
+  timer = setTimeout(() => { if (view.length) show(Math.round(feed.scrollTop / feed.clientHeight)); }, 150);
+};
+// добавляет новые ролики в открытую папку и показывает первый из них
+function addItems(items) {
+  const fresh = items.filter((v, i, a) => a.findIndex(x => x.id === v.id) === i && !list.some(x => x.id === v.id));
+  if (!fresh.length) return 0;
+  if (opt.folder.startsWith('f:')) fresh.forEach(v => v.f = opt.folder.slice(2));
+  if (opt.folder === 'fav') fresh.forEach(v => v.fav = true);
+  list.push(...fresh); save(); render(0);
+  const at = view.indexOf(fresh[0]);
+  feed.scrollTop = at * feed.clientHeight;
+  show(at, true);
+  return fresh.length;
+}
+
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const text = $('link').value;
+  $('link').value = '';
+  say('Добавляю…');
+  const n = addItems([...parse(text), ...await expand(text)]);
+  if (n) say('Добавлено: ' + n);
+  else { $('link').value = text; say('Не добавлено: ссылка уже есть или не распознана. Откройте ролик в браузере и скопируйте адрес.'); }
+};
+const go = d => feed.scrollBy({top: d * feed.clientHeight, behavior: 'smooth'});
+$('up').onclick = () => go(-1);
+$('down').onclick = () => go(1);
+$('sound').onclick = () => {
+  muted = !muted;
+  $('sound').textContent = muted ? 'Звук: выкл' : 'Звук: вкл';
+  if (view.length) show(cur, true);
+};
+$('fav').onclick = () => {
+  const v = view[cur]; if (!v) return;
+  v.fav = !v.fav; save();
+  if (opt.folder === 'fav') render(cur); else star();
+};
+$('folder').onchange = () => {
+  let v = $('folder').value;
+  if (v === 'new') {
+    const name = (prompt('Название папки') || '').trim();
+    if (name && !opt.folders.includes(name)) opt.folders.push(name);
+    v = name ? 'f:' + name : opt.folder;
+  }
+  opt.folder = v; saveOpt(); folders(); render(0);
+};
+
+// меню: ролик на время убираем, чтобы он не играл за окном
+function stop() { [...feed.querySelectorAll('iframe,.cover')].forEach(x => x.remove()); }
+const resume = () => { if (view.length && !$('panel').open && !$('rest').open) show(cur, true); };
+$('menu').onclick = () => { $('msg').textContent = ''; $('data').value = ''; stop(); $('panel').showModal(); };
+$('close').onclick = () => $('panel').close();
+$('panel').onclose = $('rest').onclose = resume;
+$('move').onclick = () => {
+  const v = view[cur]; if (!v) return say('Нет ролика.');
+  const name = prompt('В какую папку? ' + opt.folders.join(', '), v.f || '');
+  if (name === null) return;
+  v.f = name.trim();
+  if (v.f && !opt.folders.includes(v.f)) opt.folders.push(v.f);
+  save(); saveOpt(); folders(); render(cur); stop(); say(v.f ? 'Перемещено в «' + v.f + '»' : 'Убрано из папки');
+};
+$('del').onclick = () => {
+  const v = view[cur]; if (!v) return say('Нет ролика.');
+  list.splice(list.indexOf(v), 1); save(); render(cur); stop(); say('Удалено');
+};
+$('mix').onclick = () => {
+  for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+  save(); render(0); stop(); say('Перемешано');
+};
+const autoLabel = () => $('auto').textContent = 'Автопереход: ' + (opt.auto ? 'вкл' : 'выкл');
+$('auto').onclick = () => { opt.auto = !opt.auto; saveOpt(); autoLabel(); };
+
+addEventListener('message', e => {
+  if (!opt.auto || e.source !== feed.children[cur]?.querySelector('iframe')?.contentWindow) return;
+  let d = e.data;
+  try { if (typeof d === 'string') d = JSON.parse(d); } catch (x) { return; }
+  const ended = (d?.event === 'onStateChange' && d.info === 0) || (d?.event === 'infoDelivery' && d.info?.playerState === 0)
+    || (d?.['x-tiktok-player'] && d.type === 'onStateChange' && d.value === 0);
+  if (ended && view.length > 1) {
+    const n = (cur + 1) % view.length;
+    feed.scrollTop = n * feed.clientHeight;
+    show(n);
+  }
+});
+
+// таймер считает только время, пока страница на экране
+let watched = 0;
+setInterval(() => {
+  if (document.hidden || !opt.timer || !view.length || $('panel').open || $('rest').open) return;
+  if (++watched >= opt.timer * 60) { watched = 0; stop(); $('rest').showModal(); }
+}, 1000);
+$('timer').onchange = () => { opt.timer = +$('timer').value; watched = 0; saveOpt(); };
+$('resume').onclick = () => $('rest').close();
+
+$('key').onchange = () => { try { localStorage.setItem('lenta-key', $('key').value.trim()); } catch (e) {} };
+$('search').onclick = async () => {
+  const q = $('query').value.trim(), key = $('key').value.trim();
+  if (!q || !key) return say('Нужны тема и API-ключ.');
+  say('Ищу…');
+  try {
+    const r = await fetch('https://www.googleapis.com/youtube/v3/search?' + new URLSearchParams(
+      {part: 'snippet', type: 'video', videoDuration: 'short', videoEmbeddable: 'true', maxResults: 15, q: q + ' #shorts', key}));
+    const d = await r.json();
+    if (!r.ok) return say('YouTube ответил ошибкой: ' + (d.error?.message || r.status));
+    const n = addItems(d.items.map(x => ({s: 'yt', id: x.id.videoId})));
+    stop();
+    say(n ? 'Добавлено: ' + n : 'Новых роликов не нашлось.');
+  } catch (e) { say('Не удалось связаться с YouTube. Проверьте интернет или VPN.'); }
+};
+
+const backup = () => JSON.stringify({list, folders: opt.folders});
+$('export').onclick = () => {
+  $('data').value = backup();
+  $('data').select();
+  navigator.clipboard?.writeText($('data').value).then(() => say('Скопировано'), () => say('Скопируйте текст из поля вручную.'));
+};
+function load(text) {
+  let d;
+  try { d = JSON.parse(text); if (!Array.isArray(d.list)) throw 0; } catch (e) { return say('Это не похоже на список из ленты.'); }
+  // берём только правильные записи
+  const good = d.list.filter(v => v && ['yt', 'tt', 'ig'].includes(v.s) && /^[\w-]+$/.test(v.id) && !list.some(x => x.id === v.id))
+    .map(v => ({s: v.s, id: v.id, fav: !!v.fav, f: typeof v.f === 'string' ? v.f : ''}));
+  list.push(...good);
+  opt.folders = [...new Set([...opt.folders, ...(d.folders || []).filter(n => typeof n === 'string'), ...good.map(v => v.f).filter(Boolean)])];
+  save(); saveOpt(); folders(); render(0); stop(); say('Загружено новых: ' + good.length);
+}
+$('import').onclick = () => load($('data').value);
+$('openfile').onclick = () => $('file').click();
+$('file').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) load(await f.text()); };
+$('savefile').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([backup()], {type: 'application/json'}));
+  a.download = 'lenta.json'; a.click();
+};
+
+try { $('key').value = localStorage.getItem('lenta-key') || ''; } catch (e) {}
+$('timer').value = opt.timer; autoLabel(); folders();
+render(0);
+</script>
+</body>
+</html>
