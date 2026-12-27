@@ -1,0 +1,1485 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Моя лента</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<meta name="apple-mobile-web-app-title" content="Лента">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+/* минимализм: без теней и рамок, всё круглое, один акцент; палитра выбирается в меню */
+:root{color-scheme:light dark;
+--bg:#f4f4f2;--sheet:#f4f4f2;--card:#fff;--accent:#1c1c1e;--on:#fff;
+--fg:#1b1b1d;--mute:#74747a;--fill:rgba(0,0,0,.06);--line:rgba(0,0,0,.16);--red:#e5372b;
+--t1:#e5262b;--t2:#2b931c;--t3:#2b55e0;--t4:#9b30c9;--t0:#8e8e93;
+--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238e8e93' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","PingFang SC","Segoe UI",sans-serif}
+:root[data-p="graphite"]{--bg:#f4f4f2;--sheet:#f4f4f2;--card:#fff;--accent:#1c1c1e;--on:#fff}
+:root[data-p="mint"]{--bg:#eff5f1;--sheet:#eff5f1;--card:#fff;--accent:#23805d;--on:#fff}
+:root[data-p="sunset"]{--bg:#faf3ec;--sheet:#faf3ec;--card:#fff;--accent:#c9481f;--on:#fff}
+:root[data-p="lavender"]{--bg:#f5f3fb;--sheet:#f5f3fb;--card:#fff;--accent:#6d4cf0;--on:#fff}
+:root[data-p="ocean"]{--bg:#eff5fa;--sheet:#eff5fa;--card:#fff;--accent:#1c72d8;--on:#fff}
+@media (prefers-color-scheme:dark){
+:root{--bg:#0b0b0c;--sheet:#17171a;--card:#232327;--accent:#f2f2f3;--on:#0b0b0c;--fg:#f4f4f5;--mute:#9a9aa2;--fill:rgba(255,255,255,.09);--line:rgba(255,255,255,.22);--red:#ff5a4f;--t1:#ff4b45;--t2:#62d63c;--t3:#5b7cff;--t4:#c25cf0;--t0:#8e8e93}
+:root[data-p="graphite"]{--bg:#0b0b0c;--sheet:#17171a;--card:#232327;--accent:#f2f2f3;--on:#0b0b0c}
+:root[data-p="mint"]{--bg:#0a100e;--sheet:#121a17;--card:#1c2723;--accent:#62d3a8;--on:#07130e}
+:root[data-p="sunset"]{--bg:#120e0c;--sheet:#1b1512;--card:#281f1a;--accent:#ff8f66;--on:#1a0c06}
+:root[data-p="lavender"]{--bg:#0f0d16;--sheet:#171424;--card:#231f33;--accent:#a995ff;--on:#120c2b}
+:root[data-p="ocean"]{--bg:#0a1017;--sheet:#111a24;--card:#1b2836;--accent:#5ba8ff;--on:#04101f}
+}
+:root[data-p="s1"]{--bg:#f4f4f2;--sheet:#f4f4f2;--card:#fff;--accent:#487ebc;--on:#111111}
+:root[data-p="s2"]{--bg:#f4f4f2;--sheet:#f4f4f2;--card:#fff;--accent:#579b38;--on:#111111}
+:root[data-p="s3"]{--bg:#f4f4f2;--sheet:#f4f4f2;--card:#fff;--accent:#b87437;--on:#111111}
+:root[data-p="s4"]{--bg:#f4f4f2;--sheet:#f4f4f2;--card:#fff;--accent:#ac534b;--on:#ffffff}
+:root[data-p="s5"]{--bg:#f4f4f2;--sheet:#f4f4f2;--card:#fff;--accent:#8059c4;--on:#ffffff}
+:root[data-p="s6"]{--bg:#f4f4f2;--sheet:#f4f4f2;--card:#fff;--accent:#58a2af;--on:#111111}
+:root[data-p="s7"]{--bg:#f4f4f2;--sheet:#f4f4f2;--card:#fff;--accent:#a8527f;--on:#ffffff}
+:root[data-p="s8"]{--bg:#f4f4f2;--sheet:#f4f4f2;--card:#fff;--accent:#7c8896;--on:#111111}
+:root[data-p="d1"]{--bg:#edf8fc;--sheet:#edf8fc;--card:#fff;--accent:#5c8bc3;--on:#111111}
+:root[data-p="d2"]{--bg:#f2f7e6;--sheet:#f2f7e6;--card:#fff;--accent:#54925f;--on:#111111}
+:root[data-p="d3"]{--bg:#faf2e3;--sheet:#faf2e3;--card:#fff;--accent:#bc754b;--on:#111111}
+:root[data-p="d4"]{--bg:#fdede7;--sheet:#fdede7;--card:#fff;--accent:#b9595b;--on:#ffffff}
+:root[data-p="d5"]{--bg:#f9ebfa;--sheet:#f9ebfa;--card:#fff;--accent:#8a66ca;--on:#111111}
+:root[data-p="d6"]{--bg:#edf9f6;--sheet:#edf9f6;--card:#fff;--accent:#5397be;--on:#111111}
+:root[data-p="d7"]{--bg:#fceeef;--sheet:#fceeef;--card:#fff;--accent:#b15981;--on:#ffffff}
+:root[data-p="d8"]{--bg:#f2f3f5;--sheet:#f2f3f5;--card:#fff;--accent:#6d747e;--on:#ffffff}
+@media (prefers-color-scheme:dark){
+:root[data-p="s1"]{--bg:#0b0b0c;--sheet:#17171a;--card:#232327;--accent:#487ebc;--on:#111111}
+:root[data-p="s2"]{--bg:#0b0b0c;--sheet:#17171a;--card:#232327;--accent:#579b38;--on:#111111}
+:root[data-p="s3"]{--bg:#0b0b0c;--sheet:#17171a;--card:#232327;--accent:#b87437;--on:#111111}
+:root[data-p="s4"]{--bg:#0b0b0c;--sheet:#17171a;--card:#232327;--accent:#ac534b;--on:#ffffff}
+:root[data-p="s5"]{--bg:#0b0b0c;--sheet:#17171a;--card:#232327;--accent:#8059c4;--on:#ffffff}
+:root[data-p="s6"]{--bg:#0b0b0c;--sheet:#17171a;--card:#232327;--accent:#58a2af;--on:#111111}
+:root[data-p="s7"]{--bg:#0b0b0c;--sheet:#17171a;--card:#232327;--accent:#a8527f;--on:#ffffff}
+:root[data-p="s8"]{--bg:#0b0b0c;--sheet:#17171a;--card:#232327;--accent:#7c8896;--on:#111111}
+:root[data-p="d1"]{--bg:#090e13;--sheet:#0f161f;--card:#182433;--accent:#8dd5eb;--on:#111111}
+:root[data-p="d2"]{--bg:#080f09;--sheet:#0d170f;--card:#162619;--accent:#abca62;--on:#111111}
+:root[data-p="d3"]{--bg:#130c07;--sheet:#1e130c;--card:#311e14;--accent:#deab4f;--on:#111111}
+:root[data-p="d4"]{--bg:#120909;--sheet:#1e0e0f;--card:#301718;--accent:#f08f6c;--on:#111111}
+:root[data-p="d5"]{--bg:#0e0a14;--sheet:#161020;--card:#241b35;--accent:#dc83df;--on:#111111}
+:root[data-p="d6"]{--bg:#080f13;--sheet:#0d181e;--card:#162731;--accent:#91dcc7;--on:#111111}
+:root[data-p="d7"]{--bg:#12090d;--sheet:#1c0e15;--card:#2e1722;--accent:#ea959c;--on:#111111}
+:root[data-p="d8"]{--bg:#0b0c0d;--sheet:#111314;--card:#1c1e21;--accent:#acb5be;--on:#111111}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.4 var(--font);-webkit-font-smoothing:antialiased;overflow:hidden;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+#app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column}
+button,input,select,textarea{font-family:var(--font)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* кнопки: круглые, без цвета, цветная только главная */
+button{font-size:16px;font-weight:600;border:0;border-radius:999px;padding:0 20px;min-height:48px;background:var(--fill);color:var(--fg);cursor:pointer;transition:opacity .15s}
+button:active{opacity:.5}
+.main{background:var(--accent);color:var(--on)}
+#del,#subdel{color:var(--red)}
+
+select{appearance:none;-webkit-appearance:none;border:0;color:var(--fg);font-weight:700}
+input{flex:1;min-width:0;height:46px;font-size:17px;padding:0 18px;border:0;border-radius:999px;background:var(--fill);color:var(--fg)}
+input::placeholder,textarea::placeholder{color:var(--mute)}
+
+/* лента */
+#feed{flex:1;min-height:0;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+#feed::-webkit-scrollbar{display:none}
+.slide{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;padding:8px 12px;display:flex;align-items:center;justify-content:center;color:var(--mute);text-align:center;font-size:17px}
+.cover{position:absolute;inset:8px 12px 25% 12px}
+iframe{width:100%;height:100%;border:0;border-radius:32px;background:#000}
+
+/* субтитры без рамки */
+#subs{height:112px;flex:none;overflow-y:auto;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:4px;margin:4px 16px 0;text-align:center}
+#subs .word{padding:2px 4px}
+#subs .word b{font-size:20px}
+#subs p{width:100%;margin:0;color:var(--mute);font-size:13px}
+
+
+/* сцена и левая панель */
+#stage{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+#rail{position:absolute;right:24px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:3}
+#rail button{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.32);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff}
+#rail svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+#rail #fav[aria-pressed=true] svg,#rail #favs[aria-pressed=true] svg{fill:currentColor}
+.item{position:relative}
+#speed{position:relative}
+#speed[data-v]::after{content:attr(data-v);position:absolute;right:-6px;bottom:-4px;font-size:10px;font-weight:700;line-height:1.3;padding:1px 5px;border-radius:999px;background:var(--accent);color:var(--on)}
+#speedmenu{position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);display:flex;gap:6px}
+#rail #speedmenu button{width:auto;height:36px;padding:0 11px;font-size:13px;font-weight:600}
+#rail #speedmenu button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+#feed .empty{padding-right:84px}
+/* панель не налезает на шестерёнку, а с субтитрами становится компактнее */
+#rail{gap:8px}
+#stage:has(+#subs:not([hidden])) #rail{gap:5px}
+#stage:has(+#subs:not([hidden])) #rail>button,#stage:has(+#subs:not([hidden])) #rail .item>button{width:38px;height:38px}
+#note{position:absolute;top:12px;left:50%;transform:translateX(-50%);max-width:calc(100% - 32px);padding:8px 16px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font-size:14px;text-align:center;z-index:4;pointer-events:none}
+#note:empty{display:none}
+#form .main{flex:none;height:46px;min-height:0;padding:0 22px}
+
+#rail{transition:opacity .4s}
+#rail.idle{opacity:0;pointer-events:none}
+#seek{position:absolute;left:24px;right:24px;bottom:12px;height:28px;display:flex;align-items:center;z-index:3;touch-action:none;cursor:pointer}
+#seek i{display:block;width:100%;height:3px;border-radius:2px;background:rgba(255,255,255,.35);position:relative}
+#seek b{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:2px;background:#fff}
+.burst{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;pointer-events:none;z-index:5;animation:burst .75s ease-out forwards}
+.burst svg{width:110px;height:110px;fill:#ff375f;filter:drop-shadow(0 2px 8px rgba(0,0,0,.35))}
+@keyframes burst{0%{transform:scale(.2);opacity:0}25%{transform:scale(1.08);opacity:1}55%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.burst{animation-duration:.01s}}
+.hidepy small{visibility:hidden}
+.hidepy.shown small{visibility:visible}
+#smsg{color:var(--mute);font-size:13px;text-align:center}
+#stats{font-size:14px;color:var(--mute);padding:0 6px;line-height:1.5}
+.lvls{display:flex;flex-wrap:wrap;gap:8px}
+.lvls button{min-height:38px;padding:0 14px;font-size:14px}
+.lvls button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+/* шторки */
+dialog{width:100%;max-width:520px;max-height:92%;margin:auto auto 0;overflow:auto;border:0;border-radius:32px 32px 0 0;padding:12px 20px calc(20px + env(safe-area-inset-bottom,0px));background:var(--sheet);color:var(--fg)}
+dialog::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 16px}
+dialog::backdrop{background:rgba(0,0,0,.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+@media (prefers-reduced-motion:no-preference){dialog[open]{animation:up .3s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40px);opacity:0}}}
+.col{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:10px}
+.row>*{flex:1;min-width:0}
+textarea{width:100%;height:92px;font-size:17px;border:0;border-radius:24px;padding:14px 18px;background:var(--card);color:var(--fg);resize:none}
+dialog input{background:var(--card)}
+.col>input{flex:none}
+dialog select{width:100%;font-size:17px;font-weight:500;padding:14px 44px 14px 18px;border-radius:999px;background:var(--card) var(--chev) no-repeat right 18px center}
+h2{font-size:13px;font-weight:500;color:var(--mute);margin:14px 6px 0}
+a{color:var(--accent);font-size:16px;text-decoration:underline;text-underline-offset:3px;padding:4px 6px}
+#msg,#submsg{color:var(--mute);font-size:13px}
+.swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:10px 0;justify-items:center;padding:4px 0}
+.sw{border:1px solid var(--line);width:34px;height:34px;min-height:0;padding:0;border-radius:50%}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--sheet),0 0 0 5px var(--fg)}
+
+/* слова и иероглифы */
+#words{display:flex;flex-wrap:wrap;gap:6px}
+.word{display:flex;flex-direction:column;align-items:center;padding:6px 12px;min-height:0;border-radius:20px;background:var(--card);color:var(--fg)}
+#subs .word{background:none}
+.word small{color:var(--mute);font-weight:400;font-size:12px}
+.word b{font-size:24px;font-weight:500}
+#card{display:flex;flex-direction:column;gap:10px}
+#title{font-weight:600}
+#strokes{display:flex;flex-wrap:wrap;gap:10px}
+#strokes div{background:#fff;border-radius:28px;width:110px;height:110px;color:#111;font-size:72px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.t1{color:var(--t1)}.t2{color:var(--t2)}.t3{color:var(--t3)}.t4{color:var(--t4)}.t0{color:var(--t0)}
+#strokes .t1,#strokes .t2,#strokes .t3,#strokes .t4{color:inherit}
+#learn{text-align:center}
+#front{font-size:52px;font-weight:600;margin:8px 0}
+#days{font-style:normal}
+#flame{position:absolute;left:calc(50% + 7px);top:0;display:flex;align-items:center;gap:1px;font-size:11px;font-weight:700;color:var(--mute)}
+#profbtn #flame svg{width:13px;height:13px;fill:currentColor;stroke:none}
+#flame.lit,#big.lit{color:#ff9f0a}
+#dot{position:absolute;left:calc(50% - 16px);top:4px;width:8px;height:8px;border-radius:50%;background:var(--red)}
+#big{display:flex;flex-direction:column;align-items:center;color:var(--mute);padding:6px 0}
+#big svg{width:84px;height:84px;fill:currentColor}
+#big b{font-size:44px;line-height:1;color:var(--fg)}
+#big span{font-size:14px;color:var(--mute);text-align:center}
+.goal{font-size:14px}
+progress{display:block;width:100%;height:8px;margin-top:4px;border:0;border-radius:4px;overflow:hidden;appearance:none;-webkit-appearance:none;background:var(--fill)}
+progress::-webkit-progress-bar{background:var(--fill)}
+progress::-webkit-progress-value{background:var(--accent)}
+progress::-moz-progress-bar{background:var(--accent)}
+#week{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center;gap:4px;font-size:12px;color:var(--mute);text-align:center}
+#week i{display:block;width:30px;height:30px;margin-top:4px;border-radius:50%;background:var(--fill)}
+#week i.on{background:#ff9f0a}
+#remind{padding:12px 16px;border-radius:20px;background:var(--card);font-size:14px}
+#profile .row select{font-size:15px;padding-right:36px}
+#subs.two{height:168px;align-content:flex-start}
+#subs .bar{width:100%;display:flex;justify-content:center;gap:6px;position:sticky;top:0;background:var(--bg);z-index:1}
+.bar button,.rec button{min-height:34px;padding:0 13px;font-size:13px}
+.bar button[aria-pressed=true],.rec button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+.rec{display:flex;flex-wrap:wrap;gap:8px}
+#subs p.ru{font-size:15px;color:var(--fg)}
+.sent{font-size:22px;line-height:1.6}
+#answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#answers button{min-height:60px;font-size:20px}
+#answers button.ok{background:#1f9d45;color:#fff}
+#answers button.bad{background:var(--red);color:#fff}
+#qmsg{text-align:center;min-height:1.4em}
+/* расшифровка под видео: тёмная панель, пиньинь над словами, цвета тонов */
+#subs,#subs.two{height:40%;display:block;align-content:start;margin:0;padding:0 12px 10px;border-radius:26px 26px 0 0;background:#17141b;color:#fff;text-align:left;
+--bg:#17141b;--fg:#fff;--mute:#bdb9c4;--fill:rgba(255,255,255,.12);--t1:#ff4b45;--t2:#62d63c;--t3:#5b7cff;--t4:#c25cf0;--t0:#d6d3dc}
+#subs .bar{padding:10px 0 6px;background:#17141b}
+#subs .bar button{color:#fff}
+#subs .bar button[aria-pressed=true]{background:#fff;color:#111}
+#subs p.ru,#subs p.tr{margin:0 0 6px;font-size:14px;line-height:1.35;color:#fff;text-align:center}
+#prog{height:3px;border-radius:2px;background:rgba(255,255,255,.2);margin-bottom:8px}
+#prog b{display:block;height:100%;width:0;border-radius:2px;background:#ff3b30}
+.line{display:flex;flex-wrap:wrap;align-items:flex-end;row-gap:4px;padding:6px 6px;border-radius:16px;opacity:.45}
+.line.now{opacity:1;background:rgba(255,255,255,.06)}
+.line>span{align-self:flex-end;font-size:24px;line-height:1.35}
+#subs .line .word{padding:0 3px;border-radius:8px;background:none;color:var(--t0)}
+#subs .line .word:active{background:rgba(255,75,69,.25)}
+#subs .line .word b{font-size:25px;font-weight:600;line-height:1.35}
+#subs .line .word small{font-size:12px;color:var(--mute)}
+#hskinfo{font-size:14px;color:var(--mute);padding:0 6px}
+@media (max-height:600px){#stage:has(+#subs:not([hidden])) #rail>button,#stage:has(+#subs:not([hidden])) #rail .item>button{width:34px;height:34px}#stage:has(+#subs:not([hidden])) #rail{gap:3px}}
+/* нижние вкладки и страницы */
+#tabs{flex:none;height:56px;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg)}
+#tabs button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:0;padding:0;border-radius:0;background:none;color:var(--mute);font-weight:500}
+#tabs button[aria-current=page]{color:var(--fg)}
+#tabs button>svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#tabs small{font-size:11px}
+#panel,#profile,#cards{position:fixed;top:0;bottom:auto;left:0;right:0;z-index:10;width:100%;max-width:480px;height:calc(100% - 56px - env(safe-area-inset-bottom,0px));max-height:none;margin:0 auto;border-radius:0;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 24px;animation:none}
+#panel::before,#profile::before,#cards::before{display:none}
+#vocab.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+#vocab .word{justify-content:center;white-space:nowrap;overflow:hidden}
+#vocab .word b{font-size:22px}
+#cards .col>*{flex:none}
+h1{margin:0 4px 6px;font-size:28px;outline:none}
+#cinfo,#cempty{padding:0 6px;color:var(--mute);font-size:14px}
+</style>
+<script defer src="hsk.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.27.0/dist/index.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <div id="feed"></div>
+    <div id="rail">
+      <button id="zh" aria-label="Разбор текста"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></button>
+      <button id="fav" aria-label="В избранное" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button>
+      <button id="favs" aria-label="Открыть избранное" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg></button>
+      <button id="back5" aria-label="Назад на 5 секунд"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+      <div class="item"><button id="speed" aria-label="Скорость"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg></button><div id="speedmenu" hidden></div></div>
+      <button id="sound" aria-label="Звук"></button>
+      <button id="plus" aria-label="Найти ролик по названию"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
+    <div id="seek" hidden><i><b></b></i></div>
+    <div id="note" role="status"></div>
+  </div>
+  <div id="subs" lang="zh-CN" hidden></div>
+  <nav id="tabs" aria-label="Разделы">
+    <button id="tabfeed" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="4"/><path d="m10 9 5 3-5 3z"/></svg><small>Лента</small></button>
+    <button id="tabcards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="14" height="14" rx="3"/><path d="M7 3h11a3 3 0 0 1 3 3v11"/></svg><small>Карточки</small></button>
+    <button id="profbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.5"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="flame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 7 6.5 7 12.5A7 7 0 0 1 5 14.5c0-3 1.500-5 3-6 0 2 1 3 2 3.500C9.500 8 10 4.500 12 2z"/></svg><em id="days">0</em></span><i id="dot" hidden></i><small>Профиль</small></button>
+    <button id="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><small>Настройки</small></button>
+  </nav>
+</div>
+<dialog id="add">
+  <div class="col">
+    <h2>Поиск на YouTube</h2>
+    <input id="query" placeholder="Название ролика" enterkeyhint="search">
+    <button class="main" id="search">Найти и добавить</button>
+    <div id="smsg" role="status"></div>
+    <button id="addclose">Отмена</button>
+  </div>
+</dialog>
+<dialog id="panel">
+  <div class="col">
+    <h1 tabindex="-1" autofocus>Настройки</h1>
+    <button id="close" hidden>Закрыть</button>
+    <div id="msg" role="status"></div>
+    <form id="form" class="col">
+      <h2>Добавить ролик</h2>
+      <input id="link" placeholder="Ссылка на ролик или плейлист" autocomplete="off">
+      <button class="main">Добавить</button>
+    </form>
+    <h2>Папка</h2>
+    <select id="folder" aria-label="Папка"></select>
+    <h2>Этот ролик</h2>
+    <div class="row"><button id="move">В папку…</button><button id="del">Удалить</button></div>
+    <button id="seenbtn">Отметить просмотренным</button>
+    <h2>Лента</h2>
+    <div class="row"><button id="auto"></button><button id="mix">Перемешать</button></div>
+    <button id="hideseen"></button>
+    <button id="unsee">Сбросить «просмотрено»</button>
+    <button id="cc"></button>
+    <button id="pyhide"></button>
+    <h2>Цвета</h2>
+    <div id="pal" class="swatches"></div>
+    <h2>Напоминание о перерыве</h2>
+    <select id="timer">
+      <option value="0">Выключено</option><option value="10">Через 10 минут</option>
+      <option value="20">Через 20 минут</option><option value="30">Через 30 минут</option><option value="60">Через час</option>
+    </select>
+    <h2>API-ключ для поиска</h2>
+    <input id="key" type="password" placeholder="Ваш API-ключ YouTube" autocomplete="off">
+    <h2>Перенос списка на другое устройство</h2>
+    <textarea id="data" aria-label="Список" placeholder="Вставьте сюда список с другого устройства"></textarea>
+    <div class="row"><button id="export">Скопировать мой</button><button id="import">Загрузить</button></div>
+    <div class="row"><button id="savefile">Сохранить в файл</button><button id="openfile">Открыть файл</button></div>
+    <input type="file" id="file" accept=".json,.txt" hidden>
+  </div>
+</dialog>
+<dialog id="study">
+  <div class="col">
+    <button class="main" id="zclose">Вернуться к видео</button>
+    <textarea id="ztext" lang="zh-CN" aria-label="Китайский текст" placeholder="Вставьте китайский текст из субтитров"></textarea>
+    <button id="parse">Разобрать</button>
+    <div id="words" lang="zh-CN"></div>
+    <div id="card" hidden>
+      <div id="title" lang="zh-CN" style="font-size:32px"></div>
+      <div id="strokes" lang="zh-CN"></div>
+      <div id="ctx" class="col"></div>
+      <div class="rec" id="wrec"></div>
+      <div id="hskinfo"></div>
+      <div class="lvls" id="lvls"></div>
+      <div class="row"><button id="say">Послушать</button><button id="keep">В словарик</button></div>
+      <a id="bkrs" target="_blank" rel="noopener">Перевод на русский (БКРС)</a>
+    </div>
+    <h2>Субтитры к этому ролику (YouTube)</h2>
+    <textarea id="subtext" aria-label="Расшифровка с таймкодами" placeholder="0:01 你好&#10;0:04 我喜欢学习中文"></textarea>
+    <textarea id="rutext" aria-label="Русский перевод с таймкодами" placeholder="Русский перевод с таймкодами (по желанию)&#10;0:01 Привет"></textarea>
+    <div class="row"><button id="subsave">Сохранить</button><button id="subdel">Удалить</button></div>
+    <div id="submsg" role="status"></div>
+    <a id="ytopen" target="_blank" rel="noopener">Открыть ролик на YouTube</a>
+  </div>
+</dialog>
+<dialog id="cards">
+  <div class="col">
+    <h1 tabindex="-1" autofocus>Карточки</h1>
+    <select id="group" aria-label="Группа слов"></select>
+    <div id="cinfo"></div>
+    <div class="row"><button id="train">Учить карточки</button><button id="listen">На слух и тоны</button></div>
+    <select id="hskver" aria-label="Версия HSK"><option value="new">HSK 3.0 (новый экзамен)</option><option value="old">HSK 2.0 (старый)</option></select>
+    <select id="lvlfilter" aria-label="Уровень HSK">
+      <option value="all">Все уровни</option><option value="1">HSK 1</option><option value="2">HSK 2</option><option value="3">HSK 3</option>
+      <option value="4">HSK 4</option><option value="5">HSK 5</option><option value="6">HSK 6</option><option value="7">HSK 7–9</option><option value="none">Без уровня</option>
+    </select>
+    <div id="vocab" class="row" style="flex-wrap:wrap" lang="zh-CN"></div>
+    <button id="more" hidden>Показать ещё</button>
+    <div id="cempty">Здесь появятся слова. Откройте «Разбор» или нажмите на слово в субтитрах и добавьте его в словарик.</div>
+  </div>
+</dialog>
+<dialog id="learn">
+  <div class="col">
+    <p id="front" lang="zh-CN"></p>
+    <button id="hear">🔊 Послушать</button>
+    <div id="back" class="col" lang="zh-CN"></div>
+    <button class="main" id="flip">Показать ответ</button>
+    <div class="row" id="grade"><button id="again">Повторить</button><button id="know">Знаю</button></div>
+    <button id="lclose">Закрыть</button>
+  </div>
+</dialog>
+<dialog id="profile">
+  <div class="col">
+    <h1 tabindex="-1" autofocus>Профиль</h1>
+    <button id="pclose" hidden>Вернуться к видео</button>
+    <input id="pname" placeholder="Ваше имя" aria-label="Имя" maxlength="30">
+    <div id="big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 7 6.5 7 12.5A7 7 0 0 1 5 14.5c0-3 1.500-5 3-6 0 2 1 3 2 3.500C9.500 8 10 4.500 12 2z"/></svg><b id="bignum">0</b><span id="bigtext"></span></div>
+    <div id="week"></div>
+    <div id="remind" hidden>Давно не было копии данных. Если Safari очистит данные, словарик и ролики пропадут.</div>
+    <h2>Сегодня</h2>
+    <div class="goal"><span id="gv"></span><progress id="pv"></progress></div>
+    <div class="goal"><span id="gw"></span><progress id="pw"></progress></div>
+    <h2>Цели на день: ролики и карточки</h2>
+    <div class="row"><select id="goalv" aria-label="Роликов в день"></select><select id="goalw" aria-label="Карточек в день"></select></div>
+    <h2>Всего</h2>
+    <div id="stats"></div>
+    <h2>Копия данных</h2>
+    <div class="row"><button id="pcopy">Скопировать</button><button id="pfile">Сохранить в файл</button></div>
+    <div id="pmsg" role="status"></div>
+  </div>
+</dialog>
+<dialog id="quiz">
+  <div class="col">
+    <div class="row"><button id="qear">На слух</button><button id="qtone">Тоны</button></div>
+    <button class="main" id="qplay">🔊 Послушать ещё раз</button>
+    <div id="answers" lang="zh-CN"></div>
+    <div id="qmsg" role="status"></div>
+    <button id="qnext">Дальше</button>
+    <button id="qclose">Закрыть</button>
+  </div>
+</dialog>
+<dialog id="rest">
+  <div class="col">
+    <div>Пора сделать перерыв: отдохните глазами и разомнитесь.</div>
+    <button class="main" id="resume">Продолжить</button>
+  </div>
+</dialog>
+<script>
+const $ = id => document.getElementById(id);
+const feed = $('feed');
+let lastT = 0, dur = 0, paused = false, lastTap = 0, tapTimer = 0, idleTimer = 0;
+const seekEl = $('seek');
+let timeSaved = 0, announced = '', loop = null, phrase = null, context = null, recorder = null, myUrl = '';
+const HEART_F = "<svg viewBox='0 0 24 24'><path d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'/></svg>";
+let list = [], view = [], cur = 0, muted = true;
+let opt = {auto: false, timer: 0, cc: true, palette: 'graphite', vocab: [], subs: {}, srs: {}, speed: 1, folder: 'all', folders: [], hskVer: 'new', group: 'mine',
+  pos: {}, time: {}, seen: {}, ru: {}, ctx: {}, series: {}, goals: {v: 5, w: 10}, name: '', hideSeen: false, since: 0, lastBackup: 0};
+try { list = JSON.parse(localStorage.getItem('lenta')) || []; } catch (e) {}
+try { Object.assign(opt, JSON.parse(localStorage.getItem('lenta-opt'))); } catch (e) {}
+const saveOpt = () => { try { localStorage.setItem('lenta-opt', JSON.stringify(opt)); } catch (e) {} };
+let noteTimer;
+const say = t => {
+  $('note').textContent = $('msg').textContent = t;
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => { $('note').textContent = ''; }, 2500);
+};
+const save = () => { try { localStorage.setItem('lenta', JSON.stringify(list)); } catch (e) { $('note').textContent = 'Браузер не сохраняет список.'; } };
+
+function parse(text) {
+  const found = [];
+  for (const raw of text.match(/https?:\/\/[^\s]+/g) || []) {
+    let u; try { u = new URL(raw); } catch (e) { continue; }
+    const host = u.hostname.replace(/^(www|m)\./, '');
+    let id;
+    if (host === 'youtu.be') id = u.pathname.slice(1);
+    else if (host === 'youtube.com') id = u.searchParams.get('v') || (u.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/) || [])[1];
+    if (id && /^[\w-]{11}$/.test(id)) { found.push({s: 'yt', id}); continue; }
+    if (host === 'instagram.com') {
+      const m = u.pathname.match(/\/(?:reel|reels|p)\/([\w-]+)/);
+      if (m) found.push({s: 'ig', id: m[1]});
+    }
+    if (host === 'tiktok.com') {
+      const m = u.pathname.match(/\/video\/(\d+)/);
+      if (m) found.push({s: 'tt', id: m[1]});
+    }
+  }
+  return found;
+}
+
+// короткие ссылки TikTok пробуем раскрыть через официальный oEmbed
+async function expand(text) {
+  const short = text.match(/https?:\/\/(?:(?:vm|vt)\.tiktok\.com|(?:www\.)?tiktok\.com\/t)\/[^\s]+/g) || [];
+  const extra = await Promise.all(short.map(async url => {
+    try {
+      const r = await fetch('https://www.tiktok.com/oembed?url=' + encodeURIComponent(url), {signal: AbortSignal.timeout(6000)});
+      const id = (await r.json()).embed_product_id;
+      return /^\d+$/.test(id) ? {s: 'tt', id} : null;
+    } catch (e) { return null; }
+  }));
+  return extra.filter(Boolean);
+}
+
+function src(v) {
+  if (v.s === 'ig') return `https://www.instagram.com/reel/${v.id}/embed/`;
+  return v.s === 'yt'
+    ? `https://www.youtube.com/embed/${v.id}?autoplay=1&playsinline=1${opt.auto ? '' : `&loop=1&playlist=${v.id}`}&rel=0&enablejsapi=1${opt.time[v.id] ? `&start=${Math.floor(opt.time[v.id])}` : ''}&mute=${muted ? 1 : 0}${opt.cc ? '&cc_load_policy=1&cc_lang_pref=zh-Hans&hl=zh-CN' : ''}`
+    : `https://www.tiktok.com/player/v1/${v.id}?autoplay=1&loop=${opt.auto ? 0 : 1}&rel=0`;
+}
+
+// плеер есть только у видимого ролика, чтобы остальные не играли
+function show(n, force) {
+  if (n === cur && !force && feed.children[n]?.firstChild?.tagName === 'IFRAME') return;
+  if (!view[n]) return;
+  cur = n;
+  lastT = opt.time[view[n].id] || 0; dur = 0; loop = null;
+  opt.pos[opt.folder] = view[n].id; saveOpt();
+  announce(n);
+  star();
+  subtitles();
+  updSeek();
+  [...feed.children].forEach((s, i) => {
+    s.textContent = '';
+    if (i !== n || $('panel').open || $('rest').open || $('add').open || $('profile').open || $('cards').open) return;
+    const v = view[i];
+    paused = false;
+    bump('v', v.id);
+    const f = document.createElement('iframe');
+    f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    f.src = src(v);
+    f.onload = () => { if (v.s === 'yt') f.contentWindow?.postMessage(JSON.stringify({event: 'listening'}), '*'); };
+    s.append(f);
+    if (v.s === 'ig') return;
+    const c = document.createElement('div');
+    c.className = 'cover';
+    c.onclick = e => tap(e, i, f);
+    s.append(c);
+  });
+  wake();
+}
+
+const star = () => {
+  const on = !!view[cur]?.fav;
+  $('fav').setAttribute('aria-pressed', on);
+  $('fav').setAttribute('aria-label', on ? 'Убрать из избранного' : 'В избранное');
+};
+function folders() {
+  const sel = $('folder');
+  sel.textContent = '';
+  [['all', 'Все ролики'], ['fav', '★ Избранное'], ...opt.folders.map(n => ['f:' + n, n]), ['new', '+ Новая папка']]
+    .forEach(([v, t]) => sel.add(new Option(t, v)));
+  sel.value = opt.folder;
+}
+
+function render(n, id, force) {
+  $('favs').setAttribute('aria-pressed', opt.folder === 'fav');
+  view = list.filter(v => (opt.folder === 'all' || (opt.folder === 'fav' ? v.fav : 'f:' + v.f === opt.folder))
+    && !(opt.hideSeen && opt.folder !== 'fav' && opt.seen[v.id] && v.id !== force));
+  const found = view.findIndex(v => v.id === id);
+  if (found >= 0) n = found;
+  cur = 0;
+  feed.textContent = '';
+  if (!view.length) {
+    const empty = document.createElement('div');
+    empty.className = 'slide empty';
+    empty.textContent = opt.hideSeen && opt.folder !== 'fav' && list.length ? 'Всё просмотрено. Добавьте новое или выключите скрытие в настройках.' : opt.folder === 'fav' ? 'В избранном пока пусто. Нажмите сердечко на ролике.' : 'Здесь пока пусто. Нажмите шестерёнку и добавьте ссылку.';
+    feed.append(empty);
+    star();
+    subtitles();
+    return;
+  }
+  view.forEach(() => { const s = document.createElement('div'); s.className = 'slide'; feed.append(s); });
+  n = Math.max(0, Math.min(n, view.length - 1));
+  feed.scrollTop = n * feed.clientHeight;
+  show(n, true);
+  star();
+}
+
+let timer;
+feed.onscroll = () => {
+  clearTimeout(timer);
+  timer = setTimeout(() => { if (view.length) show(Math.round(feed.scrollTop / feed.clientHeight)); }, 150);
+};
+// добавляет новые ролики в открытую папку и показывает первый из них
+function addItems(items) {
+  const fresh = items.filter((v, i, a) => a.findIndex(x => x.id === v.id) === i && !list.some(x => x.id === v.id));
+  if (!fresh.length) return 0;
+  if (opt.folder.startsWith('f:')) fresh.forEach(v => v.f = opt.folder.slice(2));
+  if (opt.folder === 'fav') fresh.forEach(v => v.fav = true);
+  list.push(...fresh); save(); render(0);
+  const at = view.indexOf(fresh[0]);
+  if (at < 0) return fresh.length;
+  feed.scrollTop = at * feed.clientHeight;
+  show(at, true);
+  return fresh.length;
+}
+
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const text = $('link').value;
+  say('Добавляю…');
+  const lists = playlists(text);
+  if (lists.length) {
+    const msg = await importList(lists[0]);
+    if (msg) { say(msg); return; }
+    $('link').value = ''; return;
+  }
+  const found = [...parse(text), ...await expand(text)];
+  $('panel').close();
+  const n = addItems(found);
+  if (n) { $('link').value = ''; say('Добавлено: ' + n); }
+  else { $('link').value = text; $('panel').show(); mark(); say('Не добавлено: ссылка уже есть или не распознана. Откройте ролик в браузере и скопируйте адрес.'); }
+};
+$('sound').onclick = () => {
+  muted = !muted;
+  soundIcon();
+  if (view.length) show(cur, true);
+};
+function soundIcon() {
+  $('sound').innerHTML = muted ? '<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+  $('sound').setAttribute('aria-label', muted ? 'Включить звук' : 'Выключить звук');
+}
+$('favs').onclick = () => {
+  if (opt.folder === 'fav') opt.folder = opt.back || 'all';
+  else { opt.back = opt.folder; opt.folder = 'fav'; }
+  saveOpt(); folders(); render(0, opt.pos[opt.folder]);
+};
+$('fav').onclick = () => {
+  const v = view[cur]; if (!v) return;
+  v.fav = !v.fav; save();
+  if (opt.folder === 'fav') render(cur); else star();
+};
+$('folder').onchange = () => {
+  let v = $('folder').value;
+  if (v === 'new') {
+    const name = (prompt('Название папки') || '').trim();
+    if (name && !opt.folders.includes(name)) opt.folders.push(name);
+    v = name ? 'f:' + name : opt.folder;
+  }
+  opt.folder = v; saveOpt(); folders(); render(0, opt.pos[v]);
+};
+
+// меню: ролик на время убираем, чтобы он не играл за окном
+function stop() { [...feed.querySelectorAll('iframe,.cover')].forEach(x => x.remove()); }
+const resume = () => { mark(); if (view.length && !$('panel').open && !$('rest').open) show(cur, true); };
+const PAGES = {tabcards: 'cards', profbtn: 'profile', menu: 'panel'};
+function mark() {
+  const on = Object.keys(PAGES).find(k => $(PAGES[k]).open) || 'tabfeed';
+  [...$('tabs').children].forEach(b => { if (b.id === on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+}
+function openPage(id) {
+  if ($(id).open) return;
+  stop();
+  Object.values(PAGES).forEach(p => { if (p !== id && $(p).open) $(p).close(); });
+  $(id).show(); $(id).scrollTop = 0; mark();
+}
+const toFeed = () => { Object.values(PAGES).forEach(p => { if ($(p).open) $(p).close(); }); mark(); };
+$('tabfeed').onclick = toFeed;
+$('menu').onclick = () => { if (!$('panel').open) { $('msg').textContent = ''; $('data').value = ''; } openPage('panel'); seenLabel(); };
+function cardsInfo() {
+  const all = groupWords(), learned = all.filter(w => opt.srs[w]?.box > 0).length;
+  $('cinfo').textContent = opt.group === 'mine'
+    ? `Слов: ${all.length}. Пора повторить: ${dueWords().length}.`
+    : !window.HSK_LISTS ? 'Список HSK не загружен: проверьте, что файл hsk.js загружен на сайт.'
+    : `Выучено ${learned} из ${all.length}. За раз: повторения и до ${NEW_PER_SESSION} новых слов.`;
+  $('cempty').hidden = opt.group !== 'mine' || all.length > 0;
+  groups();
+}
+$('tabcards').onclick = () => { limit = 60; cardsInfo(); vocab(); openPage('cards'); };
+$('close').onclick = () => $('panel').close();
+$('panel').onclose = $('rest').onclose = $('profile').onclose = $('cards').onclose = resume;
+$('move').onclick = () => {
+  const v = view[cur]; if (!v) return say('Нет ролика.');
+  const name = prompt('В какую папку? ' + opt.folders.join(', '), v.f || '');
+  if (name === null) return;
+  v.f = name.trim();
+  if (v.f && !opt.folders.includes(v.f)) opt.folders.push(v.f);
+  save(); saveOpt(); folders(); render(cur); stop(); say(v.f ? 'Перемещено в «' + v.f + '»' : 'Убрано из папки');
+};
+$('del').onclick = () => {
+  const v = view[cur]; if (!v) return say('Нет ролика.');
+  list.splice(list.indexOf(v), 1); save(); render(cur); stop(); say('Удалено');
+};
+$('mix').onclick = () => {
+  for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+  save(); render(0); stop(); say('Перемешано');
+};
+const autoLabel = () => $('auto').textContent = 'Автопереход: ' + (opt.auto ? 'вкл' : 'выкл');
+$('auto').onclick = () => { opt.auto = !opt.auto; saveOpt(); autoLabel(); };
+
+addEventListener('message', e => {
+  if (e.source !== feed.children[cur]?.querySelector('iframe')?.contentWindow) return;
+  let d = e.data;
+  try { if (typeof d === 'string') d = JSON.parse(d); } catch (x) { return; }
+  if (d?.event === 'onReady' || d?.event === 'initialDelivery') applySpeed();
+  if (d?.event === 'onStateChange' && typeof d.info === 'number') paused = d.info === 2;
+  if (d?.event === 'infoDelivery' && typeof d.info?.currentTime === 'number') subtitles(d.info.currentTime);
+  if (d?.['x-tiktok-player'] && d.type === 'onCurrentTime') track(d.value?.currentTime, d.value?.duration);
+  if (d?.event === 'infoDelivery' && d.info) {
+    if (typeof d.info.currentTime === 'number') lastT = d.info.currentTime;
+    if (typeof d.info.duration === 'number' && d.info.duration > 0) dur = d.info.duration;
+    if (d.info.playerState === 1 || d.info.playerState === 2) paused = d.info.playerState === 2;
+    updSeek();
+    if (typeof d.info.currentTime === 'number') { track(lastT, dur); looping(lastT); }
+    if (d.info.playerState === 0) markSeen(view[cur]?.id);
+  }
+  if (!opt.auto) return;
+  const ended = (d?.event === 'onStateChange' && d.info === 0) || (d?.event === 'infoDelivery' && d.info?.playerState === 0)
+    || (d?.['x-tiktok-player'] && d.type === 'onStateChange' && d.value === 0);
+  if (ended && view.length > 1) {
+    const n = (cur + 1) % view.length;
+    feed.scrollTop = n * feed.clientHeight;
+    show(n);
+  }
+});
+
+// таймер считает только время, пока страница на экране
+let watched = 0;
+setInterval(() => {
+  if (document.hidden || !opt.timer || !view.length || $('panel').open || $('profile').open || $('cards').open || $('rest').open) return;
+  if (++watched >= opt.timer * 60) { watched = 0; stop(); $('rest').showModal(); }
+}, 1000);
+$('timer').onchange = () => { opt.timer = +$('timer').value; watched = 0; saveOpt(); };
+$('resume').onclick = () => $('rest').close();
+
+$('key').onchange = () => { try { localStorage.setItem('lenta-key', $('key').value.trim()); } catch (e) {} };
+$('search').onclick = async () => {
+  const q = $('query').value.trim(), key = $('key').value.trim();
+  if (!q || !key) return tell(key ? 'Введите название.' : 'Сначала вставьте API-ключ в настройках.');
+  tell('Ищу…');
+  try {
+    const r = await fetch('https://www.googleapis.com/youtube/v3/search?' + new URLSearchParams(
+      {part: 'snippet', type: 'video', videoDuration: 'short', videoEmbeddable: 'true', maxResults: 15, q: q + ' #shorts', key, ...(opt.cc ? {relevanceLanguage: 'zh-Hans', videoCaption: 'closedCaption'} : {})}));
+    const d = await r.json();
+    if (!r.ok) return tell('YouTube ответил ошибкой: ' + (d.error?.message || r.status));
+    const fresh = d.items.map(x => ({s: 'yt', id: x.id.videoId})).filter(v => !list.some(x => x.id === v.id));
+    if (!fresh.length) return tell('Новых роликов не нашлось.');
+    $('add').close();
+    say('Добавлено: ' + addItems(fresh));
+  } catch (e) { tell('Не удалось связаться с YouTube. Проверьте интернет или VPN.'); }
+};
+const tell = t => { $('smsg').textContent = t; };
+$('query').onkeydown = e => { if (e.key === 'Enter') $('search').click(); };
+
+const backup = () => JSON.stringify({list, folders: opt.folders, vocab: opt.vocab, subs: opt.subs, srs: opt.srs,
+  ru: opt.ru, ctx: opt.ctx, seen: opt.seen, series: opt.series, hsk: opt.hsk, stats: opt.stats, goals: opt.goals, name: opt.name});
+$('export').onclick = () => {
+  $('data').value = backup();
+  $('data').select();
+  navigator.clipboard?.writeText($('data').value).then(() => { backedUp(); say('Скопировано'); }, () => say('Скопируйте текст из поля вручную.'));
+};
+function load(text) {
+  let d;
+  try { d = JSON.parse(text); if (!Array.isArray(d.list)) throw 0; } catch (e) { return say('Это не похоже на список из ленты.'); }
+  // берём только правильные записи
+  const good = d.list.filter(v => v && ['yt', 'tt', 'ig'].includes(v.s) && /^[\w-]+$/.test(v.id) && !list.some(x => x.id === v.id))
+    .map(v => ({s: v.s, id: v.id, fav: !!v.fav, f: typeof v.f === 'string' ? v.f : ''}));
+  list.push(...good);
+  for (const [id, l] of Object.entries(d.subs || {}))
+    if (!opt.subs[id] && Array.isArray(l) && l.every(x => typeof x?.t === 'number' && typeof x.x === 'string')) opt.subs[id] = l;
+  for (const [w, r] of Object.entries(d.srs || {}))
+    if (!opt.srs[w] && typeof r?.due === 'number') opt.srs[w] = {box: +r.box || 0, due: r.due};
+  for (const [id, l] of Object.entries(d.ru || {}))
+    if (!opt.ru[id] && Array.isArray(l) && l.every(x => typeof x?.t === 'number' && typeof x.x === 'string')) opt.ru[id] = l;
+  for (const [w, c] of Object.entries(d.ctx || {}))
+    if (!opt.ctx[w] && typeof c?.s === 'string') opt.ctx[w] = {s: c.s, id: /^[\w-]+$/.test(c.id) ? c.id : '', t: +c.t || 0};
+  Object.keys(d.seen || {}).forEach(id => { if (/^[\w-]+$/.test(id)) opt.seen[id] = true; });
+  Object.keys(d.series || {}).forEach(n => { opt.series[n] = true; });
+  for (const [w, l] of Object.entries(d.hsk || {})) if (l >= 1 && l <= 7) { opt.hsk = opt.hsk || {}; opt.hsk[w] = opt.hsk[w] || +l; }
+  for (const [k, x] of Object.entries(d.stats || {})) {
+    if (!/^\d{4}-\d\d-\d\d$/.test(k) || !Array.isArray(x?.v)) continue;
+    opt.stats = opt.stats || {};
+    const day = opt.stats[k] || {v: [], w: 0};
+    opt.stats[k] = {v: [...new Set([...day.v, ...x.v])], w: Math.max(day.w, +x.w || 0)};
+  }
+  if (!opt.name && typeof d.name === 'string') opt.name = d.name.slice(0, 30);
+  opt.vocab = [...new Set([...opt.vocab, ...(d.vocab || []).filter(w => typeof w === 'string')])];
+  opt.folders = [...new Set([...opt.folders, ...(d.folders || []).filter(n => typeof n === 'string'), ...good.map(v => v.f).filter(Boolean)])];
+  save(); saveOpt(); folders(); render(0); stop(); statsView(); say('Загружено новых: ' + good.length);
+}
+$('import').onclick = () => load($('data').value);
+$('openfile').onclick = () => $('file').click();
+$('file').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) load(await f.text()); };
+$('savefile').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([backup()], {type: 'application/json'}));
+  a.download = 'lenta.json'; a.click(); backedUp();
+};
+
+const ccLabel = () => $('cc').textContent = 'Китайские субтитры: ' + (opt.cc ? 'вкл' : 'выкл');
+$('cc').onclick = () => { opt.cc = !opt.cc; saveOpt(); ccLabel(); };
+ccLabel();
+
+// разбор китайского текста
+let word = '';
+const py = t => window.pinyinPro ? pinyinPro.pinyin(t) : '';
+const hasHan = t => /\p{Script=Han}/u.test(t);
+// красит каждый иероглиф в цвет его тона
+function paint(el, w) {
+  let tones = [];
+  if (window.pinyinPro) tones = pinyinPro.pinyin(w, {toneType: 'num', type: 'array'});
+  el.textContent = '';
+  [...w].forEach((ch, i) => {
+    const x = document.createElement('span');
+    x.textContent = ch;
+    const t = String(tones[i] || '').slice(-1);
+    if (/[0-4]/.test(t)) x.className = 't' + t;
+    el.append(x);
+  });
+}
+function chip(w) {
+  const b = document.createElement('button');
+  b.className = 'word';
+  const small = document.createElement('small'); small.textContent = py(w);
+  const big = document.createElement('b'); paint(big, w);
+  b.append(small, big);
+  b.classList.toggle('hidepy', !!opt.pyHide);
+  b.onclick = () => {
+    if (opt.pyHide && !b.classList.contains('shown')) { b.classList.add('shown'); return; }
+    openWord(w);
+  };
+  return b;
+}
+const split = t => (window.Intl?.Segmenter
+  ? [...new Intl.Segmenter('zh', {granularity: 'word'}).segment(t)].map(x => x.segment)
+  : [...t]).filter(hasHan);
+function openWord(w) {
+  word = w;
+  $('card').hidden = false;
+  paint($('title'), w); $('title').append('  ' + py(w));
+  $('bkrs').href = 'https://bkrs.info/slovo.php?ch=' + encodeURIComponent(w);
+  $('keep').textContent = opt.vocab.includes(w) ? 'Убрать из словарика' : 'В словарик';
+  $('ctx').textContent = '';
+  if (opt.ctx[w]) showCtx($('ctx'), w);
+  recorderUI($('wrec'));
+  $('strokes').textContent = '';
+  lvlRow(w);
+  [...w].filter(hasHan).forEach(ch => {
+    const box = document.createElement('div');
+    $('strokes').append(box);
+    if (!window.HanziWriter) { box.textContent = ch; return; }
+    const hw = HanziWriter.create(box, ch, {width: 110, height: 110, padding: 6,
+      onLoadCharDataError: () => { box.textContent = ch; }});
+    hw.animateCharacter();
+    box.onclick = () => hw.animateCharacter();
+  });
+  $('card').scrollIntoView({block: 'nearest'});
+}
+let limit = 60;
+const NEW_PER_SESSION = 20;
+function hskWords(n) { return window.HSK_LISTS ? HSK_LISTS[opt.hskVer][n - 1].split(' ').filter(Boolean) : []; }
+function groupWords() { return opt.group === 'mine' ? opt.vocab : hskWords(+opt.group); }
+// что пора учить: повторения и порция новых слов
+function dueWords() {
+  const due = w => !(opt.srs[w]?.due > Date.now());
+  if (opt.group === 'mine') return opt.vocab.filter(due);
+  const all = groupWords();
+  return [...all.filter(w => opt.srs[w] && due(w)), ...all.filter(w => !opt.srs[w]).slice(0, NEW_PER_SESSION)];
+}
+function vocab() {
+  const mine = opt.group === 'mine', f = $('lvlfilter').value;
+  $('lvlfilter').hidden = !mine;
+  const words = mine ? opt.vocab.filter(w => f === 'all' || (f === 'none' ? !level(w) : String(level(w)) === f)) : groupWords();
+  $('vocab').textContent = '';
+  words.slice(0, limit).forEach(w => {
+    const c = chip(w);
+    c.onclick = () => {
+      if (opt.pyHide && !c.classList.contains('shown')) { c.classList.add('shown'); return; }
+      $('words').textContent = ''; $('ztext').value = ''; context = null;
+      $('ytopen').hidden = true; $('submsg').textContent = '';
+      if (!$('study').open) $('study').showModal();
+      openWord(w);
+    };
+    $('vocab').append(c);
+  });
+  $('more').hidden = words.length <= limit;
+}
+function groups() {
+  const sel = $('group');
+  sel.textContent = '';
+  sel.add(new Option(`Мой словарик (${opt.vocab.length})`, 'mine'));
+  for (let n = 1; n <= 6; n++) sel.add(new Option(`HSK ${n} (${hskWords(n).length} слов)`, String(n)));
+  sel.value = opt.group;
+}
+$('group').onchange = () => { opt.group = $('group').value; limit = 60; saveOpt(); cardsInfo(); vocab(); };
+$('more').onclick = () => { limit += 120; vocab(); };
+
+// ставим на паузу, а не убираем плеер, чтобы не терять место в ролике
+function player(cmd) {
+  const f = feed.querySelector('iframe'), v = view[cur];
+  if (!f || !v || v.s === 'ig') return;
+  f.contentWindow.postMessage(v.s === 'yt'
+    ? JSON.stringify({event: 'command', func: cmd + 'Video', args: []})
+    : {type: cmd, 'x-tiktok-player': true}, '*');
+}
+$('zh').onclick = () => {
+  $('submsg').textContent = '';
+  const v = view[cur];
+  $('ytopen').hidden = v?.s !== 'yt';
+  if (v?.s === 'yt') $('ytopen').href = 'https://www.youtube.com/watch?v=' + v.id;
+  player('pause'); vocab(); $('study').showModal();
+};
+$('zclose').onclick = () => $('study').close();
+$('study').onclose = () => player('play');
+$('parse').onclick = () => {
+  if (context && context.s !== $('ztext').value) context = null;
+  const words = split($('ztext').value);
+  $('card').hidden = true;
+  $('words').textContent = '';
+  if (!words.length) { $('words').textContent = 'В тексте нет иероглифов.'; return; }
+  words.forEach(w => $('words').append(chip(w)));
+  if (!window.pinyinPro) $('words').append('Пиньинь не загрузился. Проверьте интернет и обновите страницу.');
+};
+$('say').onclick = () => speak(word);
+function speak(w) {
+  const s = window.speechSynthesis;
+  if (!s) return say('Этот браузер не умеет озвучивать слова.');
+  if (s.speaking || s.pending) s.cancel();
+  const u = new SpeechSynthesisUtterance(w);
+  u.lang = 'zh-CN'; u.rate = 0.8; u.volume = 1;
+  const voices = s.getVoices();
+  const voice = voices.find(v => /^zh[-_]CN/i.test(v.lang)) || voices.find(v => /^zh/i.test(v.lang));
+  if (voice) u.voice = voice;
+  s.resume(); s.speak(u);
+}
+window.speechSynthesis?.getVoices();
+// на iPhone даёт сигналам звучать и в беззвучном режиме
+function audioMode(type) { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) {} }
+let audio;
+// короткий сигнал: вверх для верного ответа, низкий для ошибки
+function beep(ok) {
+  const A = window.AudioContext || window.webkitAudioContext;
+  if (!A) return;
+  audio = audio || new A();
+  audio.resume();
+  (ok ? [660, 990] : [220, 165]).forEach((hz, i) => {
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.12;
+    o.frequency.value = hz;
+    g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+    o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + 0.12);
+  });
+}
+$('keep').onclick = () => {
+  opt.vocab = opt.vocab.includes(word) ? opt.vocab.filter(w => w !== word) : [...opt.vocab, word];
+  if (opt.vocab.includes(word)) {
+    const v = view[cur];
+    const line = context?.s.includes(word) ? context
+      : {s: $('ztext').value.split('\n').find(l => l.includes(word)) || '', id: v?.s === 'yt' ? v.id : '', t: Math.floor(lastT)};
+    if (line.s) opt.ctx[word] = {s: line.s.trim().slice(0, 200), id: line.id, t: line.t};
+    $('ctx').textContent = ''; if (opt.ctx[word]) showCtx($('ctx'), word);
+  } else { delete opt.ctx[word]; $('ctx').textContent = ''; }
+  saveOpt(); statsView(); vocab(); cardsInfo(); $('keep').textContent = opt.vocab.includes(word) ? 'Убрать из словарика' : 'В словарик';
+};
+
+// разбирает расшифровку: таймкоды YouTube или формат SRT
+function parseSubs(text) {
+  const out = [];
+  let at = null;
+  for (let line of text.split(/\r?\n/)) {
+    line = line.trim();
+    if (!line || /^\d+$/.test(line)) continue;
+    const m = line.match(/^(?:(\d+):)?(\d{1,2}):(\d{2})(?:[,.]\d+)?(?:\s*-->.*)?\s*/);
+    if (m) { at = (+m[1] || 0) * 3600 + +m[2] * 60 + +m[3]; line = line.slice(m[0].length); }
+    if (!line || at === null) continue;
+    if (out.length && out[out.length - 1].t === at) out[out.length - 1].x += '\n' + line;
+    else out.push({t: at, x: line});
+  }
+  return out.sort((a, b) => a.t - b.t);
+}
+let shown = '';
+const at = (lines, time) => lines ? [...lines].reverse().find(l => l.t <= time + 0.3) : null;
+function subtitles(time = 0) {
+  const v = view[cur];
+  const zh = v?.s === 'yt' ? opt.subs[v.id] : null, ru = v?.s === 'yt' ? opt.ru[v.id] : null;
+  const box = $('subs'), was = box.hidden;
+  box.hidden = !zh && !ru;
+  if (was !== box.hidden) feed.scrollTop = cur * feed.clientHeight;
+  if (box.hidden) { shown = ''; phrase = null; return; }
+  if (loop) { progress(time); return; }
+  const lines = zh || ru;
+  const main = at(lines, time), tr = zh ? at(ru, time) : null;
+  const i = main ? lines.indexOf(main) : -1;
+  const next = lines[i + 1];
+  phrase = main ? {a: main.t, b: next ? next.t : 0} : null;
+  const key = v.id + i + '/' + (tr ? tr.t : '-') + !!window.pinyinPro + !!zh + !!ru + lines.length + (lines[0]?.x || '');
+  if (key === shown) { progress(time); return; }
+  shown = key;
+  box.textContent = '';
+  box.scrollTop = 0;
+  if (phrase) {
+    const bar = document.createElement('div'); bar.className = 'bar';
+    const again = document.createElement('button');
+    again.textContent = '↻ Повторять фразу';
+    again.setAttribute('aria-pressed', 'false');
+    again.onclick = () => {
+      loop = loop ? null : phrase;
+      again.setAttribute('aria-pressed', String(!!loop));
+      if (loop) { seekTo(loop.a); player('play'); }
+    };
+    const rec = document.createElement('span'); rec.className = 'rec';
+    recorderUI(rec);
+    bar.append(again, rec); box.append(bar);
+  }
+  if (tr) { const p = document.createElement('p'); p.textContent = tr.x; p.className = 'ru'; box.append(p); }
+  const prog = document.createElement('div'); prog.id = 'prog'; prog.append(document.createElement('b')); box.append(prog);
+  // текущая строка и три следующих
+  lines.slice(Math.max(i, 0), Math.max(i, 0) + 4).forEach(line => {
+    const row = document.createElement('div');
+    row.className = line === main ? 'line now' : 'line';
+    line.x.split('\n').forEach(part => {
+      if (!hasHan(part)) { const p = document.createElement('p'); p.textContent = part; p.className = 'tr'; row.append(p); return; }
+      pieces(part).forEach(w => {
+        if (!hasHan(w)) { const x = document.createElement('span'); x.textContent = w; row.append(x); return; }
+        const c = chip(w);
+        c.onclick = () => {
+          if (opt.pyHide && !c.classList.contains('shown')) { c.classList.add('shown'); return; }
+          context = {s: part, id: v.id, t: line.t};
+          $('zh').click(); $('ztext').value = part; $('parse').click(); openWord(w);
+        };
+        row.append(c);
+      });
+    });
+    box.append(row);
+  });
+  progress(time);
+}
+// слова вместе со знаками препинания
+function pieces(t) {
+  return (window.Intl?.Segmenter
+    ? [...new Intl.Segmenter('zh', {granularity: 'word'}).segment(t)].map(x => x.segment)
+    : [...t]).filter(x => x.trim());
+}
+function progress(time) {
+  const bar = $('prog')?.firstChild;
+  if (!bar) return;
+  const p = loop || phrase, end = p ? p.b || dur : 0;
+  bar.style.width = p && end > p.a ? Math.min(100, Math.max(0, (time - p.a) / (end - p.a) * 100)) + '%' : '0';
+}
+// повтор фразы по кругу
+function looping(t) {
+  if (!loop) return;
+  const end = loop.b || dur;
+  if (end && (t >= end - 0.2 || t < loop.a - 1.5)) seekTo(loop.a);
+}
+$('subsave').onclick = () => {
+  const v = view[cur];
+  if (v?.s !== 'yt') { $('submsg').textContent = 'Субтитры можно добавить только к ролику YouTube.'; return; }
+  const zh = parseSubs($('subtext').value), ru = parseSubs($('rutext').value);
+  if (!zh.length && !ru.length) { $('submsg').textContent = 'Не нашёл таймкодов. Нужны строки вида 0:05 текст.'; return; }
+  if (zh.length) opt.subs[v.id] = zh;
+  if (ru.length) opt.ru[v.id] = ru;
+  saveOpt(); shown = ''; loop = null; subtitles();
+  $('subtext').value = $('rutext').value = '';
+  $('submsg').textContent = `Сохранено: китайских строк ${zh.length}, русских ${ru.length}`;
+};
+$('subdel').onclick = () => {
+  const v = view[cur]; if (!v) return;
+  delete opt.subs[v.id]; delete opt.ru[v.id]; saveOpt(); shown = ''; loop = null; subtitles(); $('submsg').textContent = 'Субтитры удалены';
+};
+
+// карточки: каждый верный ответ отодвигает следующее повторение
+const DAYS = [1, 3, 7, 14, 30];
+let queue = [];
+function nextCard() {
+  const w = queue[0];
+  $('back').textContent = '';
+  $('grade').hidden = true;
+  $('flip').hidden = !w;
+  $('front').textContent = w || (groupWords().length ? 'На сегодня всё' : 'Словарик пока пуст');
+  $('hear').hidden = !w;
+  if (w) speak(w);
+}
+$('train').onclick = () => {
+  queue = dueWords();
+  audioMode('playback');
+  nextCard(); $('learn').showModal();
+};
+$('flip').onclick = () => {
+  const w = queue[0];
+  paint($('front'), w);
+  const p = document.createElement('div'); p.textContent = py(w);
+  const a = document.createElement('a'); a.textContent = 'Перевод (БКРС)'; a.target = '_blank'; a.rel = 'noopener';
+  a.href = 'https://bkrs.info/slovo.php?ch=' + encodeURIComponent(w);
+  $('back').append(p, a);
+  if (opt.ctx[w]) showCtx($('back'), w);
+  $('flip').hidden = true; $('grade').hidden = false;
+};
+$('know').onclick = () => {
+  const w = queue.shift(), box = Math.min(opt.srs[w]?.box || 0, DAYS.length - 1);
+  bump('w');
+  opt.srs[w] = {box: box + 1, due: Date.now() + DAYS[box] * 86400000};
+  saveOpt(); nextCard();
+};
+$('again').onclick = () => {
+  const w = queue.shift(); opt.srs[w] = {box: 0, due: 0}; queue.push(w);
+  bump('w');
+  saveOpt(); nextCard();
+};
+$('lclose').onclick = () => $('learn').close();
+$('learn').onclose = () => { audioMode('auto'); cardsInfo(); };
+$('hear').onclick = () => { if (queue[0]) speak(queue[0]); };
+
+// скорость (только YouTube)
+const SPEEDS = [0.5, 0.75, 1, 1.5, 2];
+function applySpeed() {
+  const f = feed.querySelector('iframe');
+  if (f && view[cur]?.s === 'yt') f.contentWindow.postMessage(JSON.stringify({event: 'command', func: 'setPlaybackRate', args: [opt.speed]}), '*');
+}
+function speedUI() {
+  if (opt.speed === 1) $('speed').removeAttribute('data-v'); else $('speed').setAttribute('data-v', opt.speed + '×');
+  [...$('speedmenu').children].forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === opt.speed));
+}
+let speedTimer;
+SPEEDS.forEach(v => {
+  const b = document.createElement('button');
+  b.dataset.v = v; b.textContent = v + '×';
+  b.onclick = () => {
+    opt.speed = v; saveOpt(); speedUI(); applySpeed();
+    $('speedmenu').hidden = true;
+    if (view[cur] && view[cur].s !== 'yt') say('Скорость меняется только у YouTube.');
+  };
+  $('speedmenu').append(b);
+});
+$('speed').onclick = () => {
+  $('speedmenu').hidden = !$('speedmenu').hidden;
+  clearTimeout(speedTimer);
+  speedTimer = setTimeout(() => { $('speedmenu').hidden = true; }, 4000);
+};
+document.addEventListener('click', e => { if (!e.target.closest('.item')) $('speedmenu').hidden = true; });
+speedUI();
+soundIcon();
+// плюс, перемотка, полоса прогресса, автоскрытие, пиньинь по нажатию, статистика, уровни HSK
+$('plus').onclick = () => { $('smsg').textContent = ''; $('add').showModal(); $('query').focus(); };
+$('addclose').onclick = () => $('add').close();
+$('back5').onclick = () => {
+  if (view[cur]?.s !== 'yt') return say('Перемотка только у YouTube.');
+  seekTo(Math.max(0, lastT - 5)); wake();
+};
+seekEl.addEventListener('pointerdown', e => { seekEl.setPointerCapture(e.pointerId); seekAt(e); });
+seekEl.addEventListener('pointermove', e => { if (seekEl.hasPointerCapture(e.pointerId)) seekAt(e); });
+$('stage').addEventListener('pointerdown', wake);
+$('pyhide').onclick = () => {
+  opt.pyHide = !opt.pyHide; saveOpt(); pyLabel();
+  document.querySelectorAll('#words .word, #subs .word').forEach(b => { b.classList.toggle('hidepy', !!opt.pyHide); b.classList.remove('shown'); });
+};
+$('lvlfilter').onchange = () => vocab();
+pyLabel();
+statsView();
+wake();
+
+function seekTo(sec) {
+  const f = feed.querySelector('iframe');
+  if (!f || view[cur]?.s !== 'yt') return;
+  f.contentWindow.postMessage(JSON.stringify({event: 'command', func: 'seekTo', args: [sec, true]}), '*');
+  lastT = sec; updSeek();
+}
+function seekAt(e) {
+  const r = seekEl.getBoundingClientRect();
+  const k = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+  if (dur > 0) seekTo(k * dur);
+}
+function updSeek() {
+  const on = view[cur]?.s === 'yt' && dur > 0;
+  seekEl.hidden = !on;
+  if (on) seekEl.querySelector('b').style.width = Math.min(100, lastT / dur * 100) + '%';
+}
+function cmd(f, v, c) {
+  f.contentWindow?.postMessage(v.s === 'yt'
+    ? JSON.stringify({event: 'command', func: c + 'Video', args: []})
+    : {type: c, 'x-tiktok-player': true}, '*');
+}
+// одно нажатие: пауза, два быстрых: сердечко
+function tap(e, i, f) {
+  const now = Date.now();
+  if (now - lastTap < 300) { clearTimeout(tapTimer); lastTap = 0; heart(e, i); return; }
+  lastTap = now;
+  tapTimer = setTimeout(() => { paused = !paused; cmd(f, view[i], paused ? 'pause' : 'play'); wake(); }, 260);
+}
+function heart(e, i) {
+  const v = view[i], box = feed.children[i];
+  if (!v || !box) return;
+  const r = box.getBoundingClientRect();
+  const b = document.createElement('div');
+  b.className = 'burst';
+  b.style.left = (e.clientX - r.left) + 'px';
+  b.style.top = (e.clientY - r.top) + 'px';
+  b.innerHTML = HEART_F;
+  box.append(b);
+  setTimeout(() => b.remove(), 800);
+  if (!v.fav) { v.fav = true; save(); star(); say('В избранное'); }
+  wake();
+}
+// панель прячется через 3 секунды, пока ролик играет
+function wake() {
+  $('rail').classList.remove('idle');
+  clearTimeout(idleTimer);
+  if (!paused && !document.querySelector('dialog[open]'))
+    idleTimer = setTimeout(() => $('rail').classList.add('idle'), 3000);
+}
+function DAY() { return new Date().toLocaleDateString('sv'); }
+function bump(k, id) {
+  opt.stats = opt.stats || {};
+  const d = DAY();
+  const day = opt.stats[d] = opt.stats[d] || {v: [], w: 0};
+  if (k === 'v') { if (!day.v.includes(id)) day.v.push(id); } else day.w++;
+  saveOpt(); statsView();
+}
+// день засчитывается, когда выполнена цель по роликам или по карточкам
+function dayDone(e) { return !!e && (e.v.length >= opt.goals.v || e.w >= opt.goals.w); }
+function dayKey(d) { return d.toLocaleDateString('sv'); }
+function streaks() {
+  const st = opt.stats || {}, d = new Date();
+  if (!dayDone(st[dayKey(d)])) d.setDate(d.getDate() - 1);
+  let now = 0;
+  while (dayDone(st[dayKey(d)])) { now++; d.setDate(d.getDate() - 1); }
+  let best = 0, run = 0, prev = 0;
+  Object.keys(st).filter(k => dayDone(st[k])).sort().forEach(k => {
+    const t = Date.parse(k);
+    run = t - prev === 86400000 ? run + 1 : 1;
+    prev = t; best = Math.max(best, run);
+  });
+  return {now, best};
+}
+function statsView() {
+  const st = opt.stats || {}, today = st[DAY()] || {v: [], w: 0}, done = dayDone(today), {now, best} = streaks();
+  $('days').textContent = $('bignum').textContent = now;
+  $('flame').classList.toggle('lit', done);
+  $('big').classList.toggle('lit', done);
+  $('bigtext').textContent = done ? 'дней подряд. Сегодня засчитано!' : 'дней подряд. Выполните цель, чтобы огонёк загорелся.';
+  $('gv').textContent = `Ролики: ${today.v.length} из ${opt.goals.v}`;
+  $('gw').textContent = `Карточки: ${today.w} из ${opt.goals.w}`;
+  $('pv').max = opt.goals.v; $('pv').value = Math.min(today.v.length, opt.goals.v);
+  $('pw').max = opt.goals.w; $('pw').value = Math.min(today.w, opt.goals.w);
+  $('week').textContent = '';
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const c = document.createElement('div');
+    c.textContent = d.toLocaleDateString('ru', {weekday: 'short'});
+    const m = document.createElement('i'); m.className = dayDone(st[dayKey(d)]) ? 'on' : '';
+    c.append(m); $('week').append(c);
+  }
+  $('stats').textContent = `Лучшая серия: ${best} дн. Роликов: ${Object.values(st).reduce((n, e) => n + e.v.length, 0)}. Слов в словарике: ${opt.vocab.length}.`;
+}
+function pyLabel() { $('pyhide').textContent = 'Пиньинь: ' + (opt.pyHide ? 'по нажатию' : 'всегда'); }
+// уровень из списка HSK; ручная отметка важнее
+let maps = {};
+function listLevel(w) {
+  if (!window.HSK_LISTS) return 0;
+  const ver = opt.hskVer;
+  if (!maps[ver]) {
+    maps[ver] = new Map();
+    HSK_LISTS[ver].forEach((words, i) => words.split(' ').forEach(x => maps[ver].set(x, i + 1)));
+  }
+  return maps[ver].get(w) || 0;
+}
+function level(w) { return (opt.hsk || {})[w] || listLevel(w); }
+const lvlName = l => 'HSK ' + (l === 7 ? '7–9' : l);
+function lvlRow(w) {
+  const box = $('lvls'); box.textContent = '';
+  const auto = listLevel(w);
+  $('hskinfo').textContent = !window.HSK_LISTS ? 'Список HSK не загружен: проверьте, что файл hsk.js лежит рядом.'
+    : auto ? 'По списку: ' + lvlName(auto) : 'Этого слова нет в списке HSK. Можно отметить уровень самому.';
+  (opt.hskVer === 'new' ? [1, 2, 3, 4, 5, 6, 7] : [1, 2, 3, 4, 5, 6]).forEach(l => {
+    const b = document.createElement('button');
+    b.textContent = lvlName(l);
+    b.setAttribute('aria-pressed', String(level(w) === l));
+    b.onclick = () => {
+      opt.hsk = opt.hsk || {};
+      if (opt.hsk[w] === l || listLevel(w) === l) delete opt.hsk[w]; else opt.hsk[w] = l;
+      saveOpt(); lvlRow(w); vocab();
+    };
+    box.append(b);
+  });
+}
+$('hskver').value = opt.hskVer;
+$('hskver').onchange = () => { opt.hskVer = $('hskver').value; limit = 60; saveOpt(); cardsInfo(); vocab(); if (word && !$('card').hidden) lvlRow(word); };
+
+// библиотека пиньиня догружается позже, тогда перерисовываем строку
+addEventListener('load', () => { subtitles(); if ($('cards').open) { cardsInfo(); vocab(); } });
+
+const PALS = [
+  ['s1', 'Синий', '#487ebc'],
+  ['s2', 'Зелёный', '#579b38'],
+  ['s3', 'Оранжевый', '#b87437'],
+  ['s4', 'Красный', '#ac534b'],
+  ['s5', 'Фиолетовый', '#8059c4'],
+  ['s6', 'Бирюзовый', '#58a2af'],
+  ['s7', 'Малиновый', '#a8527f'],
+  ['s8', 'Серый', '#7c8896'],
+  ['d1', 'Синий, два тона', 'linear-gradient(135deg,#8dd5eb 50%,#5c8bc3 50%)'],
+  ['d2', 'Зелёный, два тона', 'linear-gradient(135deg,#abca62 50%,#54925f 50%)'],
+  ['d3', 'Оранжевый, два тона', 'linear-gradient(135deg,#deab4f 50%,#bc754b 50%)'],
+  ['d4', 'Красный, два тона', 'linear-gradient(135deg,#f08f6c 50%,#b9595b 50%)'],
+  ['d5', 'Фиолетовый, два тона', 'linear-gradient(135deg,#dc83df 50%,#8a66ca 50%)'],
+  ['d6', 'Бирюзовый, два тона', 'linear-gradient(135deg,#91dcc7 50%,#5397be 50%)'],
+  ['d7', 'Малиновый, два тона', 'linear-gradient(135deg,#ea959c 50%,#b15981 50%)'],
+  ['d8', 'Серый, два тона', 'linear-gradient(135deg,#acb5be 50%,#6d747e 50%)'],
+  ['graphite', 'Графит', '#1c1c1e'], ['mint', 'Мята', '#23805d'], ['sunset', 'Закат', '#c9481f'], ['lavender', 'Лаванда', '#6d4cf0'], ['ocean', 'Океан', '#1c72d8']];
+function applyPal() {
+  document.documentElement.dataset.p = opt.palette;
+  [...$('pal').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.p === opt.palette));
+}
+PALS.forEach(([id, name, color]) => {
+  const b = document.createElement('button');
+  b.className = 'sw'; b.dataset.p = id; b.title = name; b.setAttribute('aria-label', name);
+  b.style.background = color;
+  b.onclick = () => { opt.palette = id; saveOpt(); applyPal(); };
+  $('pal').append(b);
+});
+applyPal();
+
+// ---- плейлисты (сериалы) ----
+function playlists(text) {
+  return (text.match(/https?:\/\/[^\s]+/g) || []).map(raw => {
+    try {
+      const u = new URL(raw);
+      const id = /(^|\.)youtube\.com$/.test(u.hostname) && u.pathname === '/playlist' ? u.searchParams.get('list') : '';
+      return /^[\w-]{10,}$/.test(id || '') ? id : null;
+    } catch (e) { return null; }
+  }).filter(Boolean);
+}
+// возвращает текст ошибки или пустую строку
+async function importList(pid) {
+  const key = $('key').value.trim();
+  if (!key) return 'Для плейлиста нужен API-ключ: вставьте его ниже.';
+  say('Загружаю плейлист…');
+  const api = async (path, params) => {
+    const r = await fetch('https://www.googleapis.com/youtube/v3/' + path + '?' + new URLSearchParams({...params, key}));
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error?.message || r.status);
+    return d;
+  };
+  try {
+    const info = await api('playlists', {part: 'snippet', id: pid});
+    const name = (info.items?.[0]?.snippet.title || 'Плейлист').slice(0, 60);
+    const ids = [];
+    let pageToken = '';
+    do {
+      const d = await api('playlistItems', {part: 'snippet,status', playlistId: pid, maxResults: 50, ...(pageToken ? {pageToken} : {})});
+      d.items.forEach(x => {
+        const id = x.snippet.resourceId.videoId;
+        if (x.status?.privacyStatus !== 'private' && !/^(Private|Deleted) video$/.test(x.snippet.title) && !ids.includes(id)) ids.push(id);
+      });
+      pageToken = d.nextPageToken || '';
+    } while (pageToken && ids.length < 1000);
+    if (!ids.length) return 'В плейлисте нет доступных роликов.';
+    const old = new Map(list.map(v => [v.id, v]));
+    list = list.filter(v => !ids.includes(v.id));
+    list.push(...ids.map(id => ({s: 'yt', id, fav: !!old.get(id)?.fav, f: name})));
+    if (!opt.folders.includes(name)) opt.folders.push(name);
+    opt.series[name] = true;
+    opt.folder = 'f:' + name;
+    announced = '';
+    save(); saveOpt(); folders(); $('panel').close(); render(0, opt.pos[opt.folder]);
+    say(`«${name}»: серий ${ids.length}`);
+    return '';
+  } catch (e) { return 'Не удалось загрузить плейлист: ' + e.message; }
+}
+
+// ---- место просмотра и «просмотрено» ----
+function announce(n) {
+  const v = view[n];
+  if (v.id === announced) return;
+  announced = v.id;
+  const series = opt.folder.startsWith('f:') && opt.series[opt.folder.slice(2)];
+  const seen = opt.seen[v.id];
+  if (series) say(`Серия ${n + 1} из ${view.length}` + (seen ? ' · просмотрена' : ''));
+  else if (seen) say('Уже просмотрено');
+}
+function markSeen(id) {
+  if (!id || opt.seen[id]) return;
+  opt.seen[id] = true; delete opt.time[id]; saveOpt();
+}
+function track(t, d) {
+  const v = view[cur];
+  if (!v || typeof t !== 'number' || !(d > 0)) return;
+  if (t / d >= 0.9) { markSeen(v.id); delete opt.time[v.id]; }
+  else if (t > 5) opt.time[v.id] = Math.floor(t);
+  if (Date.now() - timeSaved > 4000) { timeSaved = Date.now(); saveOpt(); }
+}
+addEventListener('pagehide', saveOpt);
+const seenLabel = () => {
+  $('seenbtn').textContent = opt.seen[view[cur]?.id] ? 'Отметить непросмотренным' : 'Отметить просмотренным';
+  $('hideseen').textContent = 'Скрывать просмотренные: ' + (opt.hideSeen ? 'вкл' : 'выкл');
+};
+$('seenbtn').onclick = () => {
+  const v = view[cur]; if (!v) return say('Нет ролика.');
+  if (opt.seen[v.id]) delete opt.seen[v.id]; else opt.seen[v.id] = true;
+  saveOpt(); seenLabel();
+};
+$('hideseen').onclick = () => { opt.hideSeen = !opt.hideSeen; saveOpt(); seenLabel(); render(cur); stop(); };
+$('unsee').onclick = () => { opt.seen = {}; saveOpt(); seenLabel(); render(cur); stop(); say('Отметки сброшены'); };
+
+// ---- фраза из ролика ----
+function showCtx(box, w) {
+  const c = opt.ctx[w];
+  const p = document.createElement('div'); p.className = 'sent'; p.lang = 'zh-CN';
+  const i = c.s.indexOf(w);
+  if (i < 0) p.textContent = c.s;
+  else { const m = document.createElement('b'); paint(m, w); p.append(c.s.slice(0, i), m, c.s.slice(i + w.length)); }
+  box.append(p);
+  if (!c.id || !list.some(v => v.id === c.id)) return;
+  const b = document.createElement('button'); b.textContent = 'К этому моменту в ролике';
+  b.onclick = () => {
+    if ($('learn').open) $('learn').close();
+    if ($('study').open) $('study').close();
+    toFeed();
+    opt.folder = 'all'; opt.time[c.id] = c.t; saveOpt(); folders(); render(0, c.id, c.id);
+  };
+  box.append(b);
+}
+
+// ---- запись своего голоса ----
+function recorderUI(box) {
+  box.textContent = '';
+  const rec = document.createElement('button');
+  const on = recorder?.state === 'recording';
+  rec.textContent = on ? '■ Стоп' : '● Записать себя';
+  rec.setAttribute('aria-pressed', String(on));
+  rec.onclick = async () => {
+    if (recorder?.state === 'recording') { recorder.stop(); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({audio: true});
+      const parts = [], r = new MediaRecorder(stream);
+      const limit = setTimeout(() => { if (r.state === 'recording') r.stop(); }, 30000);
+      r.ondataavailable = e => parts.push(e.data);
+      r.onstop = () => {
+        clearTimeout(limit);
+        stream.getTracks().forEach(t => t.stop());
+        if (myUrl) URL.revokeObjectURL(myUrl);
+        myUrl = URL.createObjectURL(new Blob(parts, {type: r.mimeType}));
+        document.querySelectorAll('.rec').forEach(recorderUI);
+      };
+      player('pause');
+      recorder = r; r.start(); document.querySelectorAll('.rec').forEach(recorderUI);
+    } catch (e) { say('Нет доступа к микрофону. Разрешите его в настройках браузера.'); if ($('study').open) $('submsg').textContent = 'Нет доступа к микрофону.'; }
+  };
+  box.append(rec);
+  if (myUrl && !on) {
+    const play = document.createElement('button'); play.textContent = '▶ Моя запись';
+    play.onclick = () => { player('pause'); new Audio(myUrl).play(); };
+    box.append(play);
+  }
+}
+
+// ---- тренировка на слух и тоны ----
+const BASIC = ['你好', '谢谢', '喜欢', '学习', '中文', '朋友', '今天', '明天', '老师', '学生', '吃饭', '喝水', '工作', '时间', '问题', '知道', '睡觉', '东西', '妈妈', '汉语'];
+const MARKS = {a: 'āáǎà', e: 'ēéěè', i: 'īíǐì', o: 'ōóǒò', u: 'ūúǔù', 'ü': 'ǖǘǚǜ'};
+function toned(syl, n) {
+  if (!n) return syl;
+  let i = syl.search(/[ae]/);
+  if (i < 0) i = syl.indexOf('ou');
+  if (i < 0) for (let k = syl.length - 1; k >= 0; k--) if (MARKS[syl[k]]) { i = k; break; }
+  return i < 0 ? syl : syl.slice(0, i) + MARKS[syl[i]][n - 1] + syl.slice(i + 1);
+}
+const mix = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
+let mode = 'ear', answer = '', quizWord = '', score = [0, 0];
+function question() {
+  $('answers').textContent = ''; $('qmsg').textContent = '';
+  $('qear').setAttribute('aria-pressed', mode === 'ear');
+  $('qtone').className = mode === 'tone' ? 'main' : ''; $('qear').className = mode === 'ear' ? 'main' : '';
+  const own = groupWords();
+  const pool = [...new Set([...own, ...(own.length < 4 ? BASIC : [])])];
+  const prev = quizWord;
+  quizWord = mix(pool.filter(w => w !== prev))[0];
+  let options;
+  if (mode === 'ear') {
+    answer = quizWord;
+    options = mix([quizWord, ...mix([...new Set([...pool, ...BASIC])].filter(w => w !== quizWord && (!py(w) || py(w) !== py(quizWord)))).slice(0, 3)]);
+  } else {
+    if (!window.pinyinPro) { $('qmsg').textContent = 'Пиньинь не загрузился. Проверьте интернет.'; return; }
+    const syl = pinyinPro.pinyin(quizWord, {toneType: 'none', type: 'array'});
+    const tones = pinyinPro.pinyin(quizWord, {toneType: 'num', type: 'array'}).map(x => +x.slice(-1) || 0);
+    const make = t => syl.map((x, i) => toned(x, t[i])).join(' ');
+    answer = make(tones);
+    const set = new Set([answer]);
+    for (let k = 0; set.size < 4 && k < 200; k++) {
+      const t = [...tones], i = Math.floor(Math.random() * t.length);
+      t[i] = 1 + Math.floor(Math.random() * 4);
+      set.add(make(t));
+    }
+    options = mix([...set]);
+  }
+  options.forEach(o => {
+    const b = document.createElement('button');
+    b.textContent = o;
+    b.onclick = () => {
+      const right = o === answer;
+      b.className = right ? 'ok' : 'bad';
+      beep(right);
+      score[1]++; if (right) score[0]++;
+      [...$('answers').children].forEach(x => { x.disabled = true; if (x.textContent === answer) x.className = 'ok'; });
+      $('qmsg').textContent = `${quizWord} ${py(quizWord)} · верно ${score[0]} из ${score[1]}`;
+    };
+    $('answers').append(b);
+  });
+  speak(quizWord);
+}
+$('listen').onclick = () => { score = [0, 0]; audioMode('playback'); $('quiz').showModal(); question(); };
+$('quiz').onclose = () => { window.speechSynthesis?.cancel(); audioMode('auto'); };
+$('qear').onclick = () => { mode = 'ear'; question(); };
+$('qtone').onclick = () => { mode = 'tone'; question(); };
+$('qplay').onclick = () => speak(quizWord);
+$('qnext').onclick = question;
+$('qclose').onclick = () => $('quiz').close();
+
+// ---- профиль, цели, напоминание о копии ----
+const overdue = () => (list.length > 0 || opt.vocab.length > 0) && Date.now() - (opt.lastBackup || opt.since) > 7 * 86400000;
+function remind() { $('remind').hidden = $('dot').hidden = !overdue(); }
+function backedUp() { opt.lastBackup = Date.now(); saveOpt(); remind(); $('pmsg').textContent = 'Копия сделана.'; }
+$('profbtn').onclick = () => { $('pmsg').textContent = ''; statsView(); remind(); openPage('profile'); };
+$('pclose').onclick = () => $('profile').close();
+$('pname').value = opt.name;
+$('pname').onchange = () => { opt.name = $('pname').value.trim(); saveOpt(); };
+[['goalv', 'v', [1, 3, 5, 10, 15, 20, 30], 'Роликов: '], ['goalw', 'w', [5, 10, 20, 30, 50], 'Карточек: ']].forEach(([id, k, nums, label]) => {
+  nums.forEach(n => $(id).add(new Option(label + n, n)));
+  $(id).value = opt.goals[k];
+  $(id).onchange = () => { opt.goals = {...opt.goals, [k]: +$(id).value}; saveOpt(); statsView(); };
+});
+$('pfile').onclick = () => $('savefile').click();
+$('pcopy').onclick = () => {
+  const text = backup();
+  const manual = () => { $('profile').close(); $('menu').click(); $('data').value = text; $('data').select(); say('Скопируйте текст из поля вручную.'); };
+  if (!navigator.clipboard) return manual();
+  navigator.clipboard.writeText(text).then(backedUp, manual);
+};
+if (!opt.since) { opt.since = Date.now(); saveOpt(); }
+remind(); statsView();
+if (overdue()) say('Сделайте копию данных: откройте профиль.');
+
+try { $('key').value = localStorage.getItem('lenta-key') || ''; } catch (e) {}
+$('timer').value = opt.timer; autoLabel(); folders();
+seenLabel();
+render(0, opt.pos[opt.folder]);
+</script>
+</body>
+</html>
